@@ -1,0 +1,3850 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสรุปประสิทธิภาพการผลิต Step 1–5 &amp; Export รายงาน (บางคล้า)</title>
+  <style>
+    :root {
+      --bg: #F8FAF9;
+      --surface: #FFFFFF;
+      --border: #DCE5E1;
+      --text: #1A2420;
+      --muted: #606f85;
+      --primary: #1f6feb;
+      --primary-hover: #1758be;
+      --emerald: #0E6B47;
+      --danger: #cf222e;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(18, 28, 45, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Tahoma", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0E6B47, #1E5A8A);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.4px;
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .topbar-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .topbar-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .topbar-line-options {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #f8fafc; border: 1px solid #dde6ee; border-radius: 9px;
+      padding: 5px 10px; width: fit-content;
+    }
+    .topbar-line-options-label {
+      font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap;
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+    .btn-success { background: #1a7f37; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #14632a; }
+    .btn-line { background: #06c755; color: #fff; }
+    .btn-line:hover:not(:disabled) { background: #05a847; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #eef3fa; color: #1c3d72; border-color: #d0def3; }
+    .btn-secondary:hover:not(:disabled) { background: #e1ebfa; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f6f8fb; }
+    .btn-link {
+      background: none; border: none; color: var(--primary);
+      font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 6px;
+    }
+    .btn-link.danger { color: var(--danger); }
+    .btn-icon { background: none; border: none; font-size: 18px; cursor: pointer; color: var(--muted); }
+
+    .upload-panel { padding: 16px; }
+    .drop-zone {
+      border: 2px dashed #b8c7dc;
+      border-radius: 10px;
+      background: #f8fbff;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: #eef5ff; }
+    .drop-icon { font-size: 28px; margin-bottom: 6px; }
+    .drop-title { font-size: 15.5px; font-weight: 700; }
+    .drop-hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .loaded-files-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .loaded-label { font-size: 13px; font-weight: 700; }
+    .pills-wrap { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .file-pill {
+      background: #eef6ee;
+      border: 1px solid #b9dfc1;
+      color: #155724;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .sys-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+    }
+    .sys-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #F4F7F5;
+      color: #41524B;
+    }
+    .sys-pill.ok { background: #EAF3EF; border-color: #C6DFD4; color: #0E6B47; }
+    .sys-pill.warn { background: #FBF7EE; border-color: #E8D7B4; color: #8C6B28; }
+    .sys-drawer {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #F8FAF9;
+      border: 1px solid var(--border);
+    }
+    .sys-drawer .loaded-files-bar { margin-top: 0; padding: 4px 0; border-top: none; }
+    .status-msg {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #eef5ff;
+      color: #164b9a;
+    }
+    .status-msg.error { background: #fff0f1; color: var(--danger); }
+
+    /* Running Pig Loading Popup + Floating Toast */
+    .pig-loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(26, 36, 32, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: pigFadeIn 0.18s ease-out;
+    }
+    .pig-loading-card {
+      width: min(440px, calc(100vw - 32px));
+      background: #FFFFFF;
+      border: 1px solid #DCE5E1;
+      border-radius: 18px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 18px 48px rgba(14, 107, 71, 0.18);
+      text-align: center;
+    }
+    .pig-stage {
+      position: relative;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .pig-track-line {
+      position: absolute;
+      bottom: 8px;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, #C6DFD4 20%, #C6DFD4 80%, transparent);
+    }
+    .pig-svg { width: 132px; height: 84px; overflow: visible; }
+    .pig-body-group { transform-origin: 66px 46px; animation: pigBounce 0.42s ease-in-out infinite; }
+    .pig-leg-f1 { transform-origin: 82px 58px; animation: pigLegA 0.42s ease-in-out infinite; }
+    .pig-leg-b1 { transform-origin: 50px 58px; animation: pigLegB 0.42s ease-in-out infinite; }
+    .pig-leg-f2 { transform-origin: 76px 58px; animation: pigLegB 0.42s ease-in-out infinite; }
+    .pig-leg-b2 { transform-origin: 44px 58px; animation: pigLegA 0.42s ease-in-out infinite; }
+    .pig-ear { transform-origin: 84px 31px; animation: pigEar 0.42s ease-in-out infinite; }
+    .pig-tail { transform-origin: 35px 44px; animation: pigTail 0.42s ease-in-out infinite; }
+    .pig-shadow { transform-origin: 64px 72px; animation: pigShadow 0.42s ease-in-out infinite; }
+    .pig-dust-1 { animation: pigDust 0.65s ease-out infinite; }
+    .pig-dust-2 { animation: pigDust 0.65s ease-out 0.32s infinite; }
+    .pig-loading-title { font-size: 15px; font-weight: 700; color: #0E6B47; margin-bottom: 6px; }
+    .pig-loading-text { font-size: 13px; color: #41524B; line-height: 1.5; min-height: 20px; word-break: break-word; }
+    .pig-progress-bar {
+      margin-top: 14px;
+      height: 6px;
+      border-radius: 999px;
+      background: #EAF3EF;
+      overflow: hidden;
+      position: relative;
+    }
+    .pig-progress-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 42%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0E6B47, #3FA37B, #C5A059);
+      animation: pigBarSlide 1.25s ease-in-out infinite;
+    }
+    .pig-cancel-btn {
+      margin-top: 14px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid #E5B4B4;
+      background: #FFF6F6;
+      color: #B93838;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pig-cancel-btn:hover { background: #FCEAEA; border-color: #D98C8C; }
+
+    .prw-toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 9999;
+      max-width: min(460px, calc(100vw - 32px));
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid #C6DFD4;
+      box-shadow: 0 12px 32px rgba(26, 36, 32, 0.14);
+      animation: toastSlideUp 0.22s ease-out;
+    }
+    .prw-toast.error { border-color: #F2B8B8; background: #FFF9F9; }
+    .prw-toast-icon {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      background: #EAF3EF;
+      color: #0E6B47;
+    }
+    .prw-toast.error .prw-toast-icon { background: #FCEAEA; color: #B93838; }
+    .prw-toast-text { flex: 1; font-size: 13px; font-weight: 600; color: #1A2420; line-height: 1.45; }
+    .prw-toast.error .prw-toast-text { color: #8F2525; }
+    .prw-toast-close {
+      border: none; background: transparent; color: #63736C; font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .prw-toast-close:hover { background: #EEF3F1; color: #1A2420; }
+
+    @keyframes pigFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes toastSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pigBounce { 0%, 100% { transform: translateY(0px) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+    @keyframes pigLegA { 0%, 100% { transform: rotate(-22deg); } 50% { transform: rotate(24deg); } }
+    @keyframes pigLegB { 0%, 100% { transform: rotate(24deg); } 50% { transform: rotate(-22deg); } }
+    @keyframes pigEar { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+    @keyframes pigTail { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+    @keyframes pigShadow { 0%, 100% { transform: scaleX(1); opacity: 0.22; } 50% { transform: scaleX(0.82); opacity: 0.12; } }
+    @keyframes pigDust { 0% { transform: translate(0px, 0px) scale(0.5); opacity: 0.85; } 100% { transform: translate(-24px, -6px) scale(1.35); opacity: 0; } }
+    @keyframes pigBarSlide { 0% { left: -42%; } 100% { left: 100%; } }
+
+    .controls-bar {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .control-group label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .control-group select,
+    .control-group input[type="text"],
+    .control-group input[type="number"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .badge-note { font-size: 11.5px; color: var(--muted); }
+    .empty-state { padding: 48px 24px; text-align: center; color: var(--muted); }
+    .empty-state h2 { margin: 0 0 8px; color: var(--text); }
+    .reports-area { display: flex; flex-direction: column; gap: 18px; }
+    .view-tabs-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .select-dropdown-wrap { position: relative; display: inline-block; }
+    .select-dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1.2px solid #9ECBB7;
+      background: #F4FAF7;
+      color: #0E6B47;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .select-dropdown-btn:hover { background: #EAF3EF; }
+    .select-dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 60;
+      min-width: 265px;
+      background: #FFFFFF;
+      border: 1px solid #C6DFD4;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(26, 36, 32, 0.14);
+      padding: 6px;
+    }
+    .select-dd-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+    .select-dd-item:hover { background: #F4FAF7; }
+    .select-dd-item.all-item {
+      font-weight: 700;
+      color: #0E6B47;
+      border-bottom: 1px solid var(--border);
+      border-radius: 7px 7px 0 0;
+      margin-bottom: 4px;
+      padding-bottom: 9px;
+    }
+    .select-dd-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #0E6B47;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .view-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .report-card { padding: 16px; }
+    .report-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .report-card-header h2 { margin: 0; font-size: 16px; }
+    .meta-sub { font-size: 12.5px; color: var(--muted); }
+    .export-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .report-title-row { display: flex; align-items: center; gap: 10px; }
+    .report-select-chk {
+      width: 18px;
+      height: 18px;
+      accent-color: #0E6B47;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .report-card.unselected { opacity: 0.62; }
+    .canvas-scroll {
+      overflow-x: auto;
+      border: 1px solid #ebeff5;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      text-align: center;
+    }
+    .canvas-scroll canvas { max-width: 100%; height: auto; display: inline-block; }
+    .pot-editor {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #F8FAF9;
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .pot-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+    .pot-item input {
+      width: 48px;
+      padding: 3px 5px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-size: 12.5px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(16, 24, 38, 0.45); }
+    .modal-dialog {
+      position: relative;
+      width: min(680px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header, .modal-footer {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-footer { border-bottom: none; border-top: 1px solid var(--border); justify-content: flex-end; gap: 10px; }
+    .modal-header h2 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .line-groups-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .line-group-row {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-radius: 8px; background: #F8FAF9; border: 1px solid var(--border); font-size: 12.5px;
+    }
+    .line-group-row .lg-name-input {
+      width: 145px; padding: 4px 8px; border: 1px solid #DCE5E1; border-radius: 6px;
+      font-family: inherit; font-size: 12.5px; font-weight: 700; color: #0E6B47; background: #fff;
+    }
+    .line-group-row .lg-id { flex: 1; color: var(--muted); font-family: monospace; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+    .line-group-add-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge">STEP</div>
+        <div>
+          <h1>ระบบสรุปประสิทธิภาพการผลิต Step 1–5 <span style="font-size:13px;background:#1E5A8A;color:#FFFFFF;padding:3px 10px;border-radius:999px;vertical-align:middle;">Step Report · บางคล้า</span></h1>
+          <p class="subtitle">อ่านตรงจากไฟล์ <code>ผลิตบางคล้า.xlsx</code> (<code>data alldoc</code> + <code>Export (80,81)</code>) — สร้างรายงาน Step 1, 2, 3, 5 + Copy/Export PNG/JPG + ส่ง LINE</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="topbar-actions-row">
+          <button id="btnOpenLineSettings" class="btn btn-outline" type="button">ตั้งค่า LINE</button>
+          <button id="btnSendLine" class="btn btn-line" type="button" disabled>ส่งเข้า LINE (Auto)</button>
+          <button id="btnExportAllPng" class="btn btn-primary" type="button" disabled>Export ทั้งหมด (ZIP PNG)</button>
+          <button id="btnExportAllJpg" class="btn btn-outline" type="button" disabled>Export ทั้งหมด (ZIP JPG)</button>
+        </div>
+        <div class="topbar-line-options">
+          <span class="topbar-line-options-label">💬 ตัวเลือกก่อนส่ง LINE:</span>
+          <select id="selLineGroup" title="เลือกห้อง LINE ปลายทาง" style="padding:6px 10px;border:1px solid #C6DFD4;border-radius:7px;background:#FFFFFF;color:#1A2420;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;max-width:210px;"></select>
+          <select id="selLineSendMode" title="รูปแบบการส่งเข้า LINE" style="padding:6px 10px;border:1px solid #9ECBB7;border-radius:7px;background:#F4FAF7;color:#0E6B47;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;">
+            <option value="images">LINE: แยกทีละรูป (แนะนำ)</option>
+            <option value="carousel">LINE: Carousel (1 ข้อความ)</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <section class="upload-panel card">
+      <div id="dropZone" class="drop-zone" tabindex="0">
+        <input id="fileInput" type="file" accept=".xlsx" hidden />
+        <div class="drop-icon">📊</div>
+        <div class="drop-title">ลากไฟล์ ผลิตบางคล้า.xlsx มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</div>
+        <div class="drop-hint">อ่านแบบ Streaming โดยตรงจากชีต <code>data alldoc</code> และ <code>Export (80,81)</code> — ทำงานในเบราว์เซอร์ 100% ไม่อัปโหลดข้อมูลออกนอกเครื่อง</div>
+      </div>
+
+      <div id="loadedFilesBar" class="loaded-files-bar hidden">
+        <div class="loaded-label">ไฟล์ที่ประมวลผลแล้ว:</div>
+        <div id="loadedFilesPills" class="pills-wrap"></div>
+        <button id="btnClearData" class="btn-link danger" type="button">ล้างข้อมูล</button>
+      </div>
+
+      <div id="systemSummaryBar" class="sys-summary-bar">
+        <span class="loaded-label" style="font-size:12px;">ระบบอัตโนมัติ:</span>
+        <span id="pillHistoryStatus" class="sys-pill warn" title="คลิกเพื่อจัดการฐานประวัติ">● History: ยังไม่ตั้ง</span>
+        <button id="btnToggleSysDrawer" class="btn btn-outline btn-sm" type="button" style="margin-left:auto;padding:3px 10px;font-size:12px;">⚙️ จัดการระบบ ▾</button>
+      </div>
+      <div id="systemDrawer" class="sys-drawer hidden">
+        <div class="loaded-files-bar">
+          <div class="loaded-label">ฐานประวัติ (History):</div>
+          <span id="historyStatusText" class="badge-note" style="flex:1;font-size:12.5px;">ยังไม่ได้บันทึกฐานประวัติ</span>
+          <label class="switch-label">
+            <input id="chkUseHistory" type="checkbox" checked />
+            <span>รวมประวัติอัตโนมัติ</span>
+          </label>
+          <label class="switch-label">
+            <input id="chkAutoSaveCache" type="checkbox" checked />
+            <span>บันทึกอัตโนมัติหลังอัปไฟล์</span>
+          </label>
+          <button id="btnSaveHistory" class="btn btn-secondary btn-sm" type="button" disabled>บันทึกเป็นฐานประวัติ</button>
+          <button id="btnExportJson" class="btn btn-outline btn-sm" type="button" disabled>Export .json</button>
+          <button id="btnImportJson" class="btn btn-outline btn-sm" type="button">Import .json</button>
+          <input id="jsonFileInput" type="file" accept=".json" hidden />
+          <button id="btnClearCache" class="btn-link danger" type="button" disabled>ล้างประวัติ</button>
+        </div>
+      </div>
+      <div id="statusMsg" class="status-msg hidden"></div>
+    </section>
+
+    <section id="controlsBar" class="controls-bar card hidden">
+      <div class="control-group">
+        <label for="selCutoffDay" style="color:#0E6B47;">วันที่สรุปรายงาน (Step-1 Header)</label>
+        <select id="selCutoffDay" style="border-color:#9ECBB7;background:#F4FAF7;font-weight:700;color:#0E6B47;"></select>
+      </div>
+      <div class="control-group">
+        <label for="selDaysCount">แสดงย้อนหลัง (วันที่มีข้อมูล)</label>
+        <select id="selDaysCount">
+          <option value="5">5 วันล่าสุด</option>
+          <option value="6">6 วันล่าสุด</option>
+          <option value="7" selected>7 วันล่าสุด (แนะนำ)</option>
+          <option value="10">10 วันล่าสุด</option>
+          <option value="14">14 วันล่าสุด</option>
+          <option value="0">แสดงทั้งหมด</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="selEndDay">ถึง วันที่</label>
+        <select id="selEndDay"></select>
+      </div>
+      <div class="control-group">
+        <label for="inpStep1Cap">CAP Step-1 (ตัว/วัน)</label>
+        <input id="inpStep1Cap" type="number" value="2800" min="100" step="100" style="width:110px;" />
+      </div>
+      <div class="control-group">
+        <label for="inpStep1Target">Target Yield Step-1 (%)</label>
+        <input id="inpStep1Target" type="number" value="93.0" min="50" max="100" step="0.1" style="width:110px;" />
+      </div>
+      <div class="control-group">
+        <label for="inpStep5PotCap">CAP Step-5 (ถาด/หม้อ)</label>
+        <input id="inpStep5PotCap" type="number" value="1700" min="100" step="100" style="width:115px;" />
+      </div>
+    </section>
+
+    <div id="emptyState" class="empty-state card">
+      <h2>ยังไม่ได้เลือกไฟล์ ผลิตบางคล้า.xlsx</h2>
+      <p>คลิกหรือลากไฟล์ <code>ผลิตบางคล้า.xlsx</code> มาวางในกรอบด้านบน เพื่อคำนวณและสร้างรายงาน Step 1, 2, 3, 5 ทั้งหมดทันที</p>
+      <div id="emptyCacheWrap" class="hidden" style="margin-top:16px;">
+        <button id="btnOpenFromCache" class="btn btn-secondary" type="button">📂 เปิดข้อมูลล่าสุดที่บันทึกไว้</button>
+      </div>
+    </div>
+
+    <main id="reportsArea" class="reports-area hidden">
+      <div class="view-tabs-bar">
+        <div class="view-tabs">
+          <button class="tab-btn active" data-tab="all" type="button">แสดงทั้งหมด (Step 1–5)</button>
+          <button class="tab-btn" data-tab="step1" type="button">รูปที่ 1: Step-1</button>
+          <button class="tab-btn" data-tab="step2" type="button">รูปที่ 2: Step-2</button>
+          <button class="tab-btn" data-tab="step3" type="button">รูปที่ 3: Step-3</button>
+          <button class="tab-btn" data-tab="step5" type="button">รูปที่ 4: Step-5</button>
+        </div>
+        <div id="reportSelectDropdown" class="select-dropdown-wrap">
+          <button id="btnToggleReportSelectMenu" class="select-dropdown-btn" type="button">☑️ เลือกรูปส่ง/Export: ทั้งหมด (4/4) ▾</button>
+          <div id="reportSelectMenu" class="select-dropdown-menu hidden"></div>
+        </div>
+      </div>
+
+      <!-- Card 1: Step-1 -->
+      <article id="cardStep1" class="report-card card">
+        <div class="report-card-header">
+          <div class="report-title-row">
+            <input type="checkbox" class="report-select-chk" data-cid="canvasStep1" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+            <div>
+              <h2>รูปที่ 1: ประสิทธิภาพการผลิต Step-1 (บางคล้า)</h2>
+              <span id="metaStep1" class="meta-sub"></span>
+            </div>
+          </div>
+          <div class="export-btns">
+            <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasStep1', 'Step-1')" type="button">📋 Copy รูป</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasStep1', 'png', '1.ประสิทธิภาพการผลิต_Step-1_บางคล้า')" type="button">Export PNG</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasStep1', 'jpeg', '1.ประสิทธิภาพการผลิต_Step-1_บางคล้า')" type="button">Export JPG</button>
+          </div>
+        </div>
+        <div id="step1PartsEditor" class="pot-editor"></div>
+        <div class="canvas-scroll"><canvas id="canvasStep1"></canvas></div>
+      </article>
+
+      <!-- Card 2: Step-2 -->
+      <article id="cardStep2" class="report-card card">
+        <div class="report-card-header">
+          <div class="report-title-row">
+            <input type="checkbox" class="report-select-chk" data-cid="canvasStep2" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+            <div>
+              <h2>รูปที่ 2: ประสิทธิภาพการผลิต Step-2 (บางคล้า)</h2>
+              <span id="metaStep2" class="meta-sub"></span>
+            </div>
+          </div>
+          <div class="export-btns">
+            <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasStep2', 'Step-2')" type="button">📋 Copy รูป</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasStep2', 'png', '2.ประสิทธิภาพการผลิต_Step-2_บางคล้า')" type="button">Export PNG</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasStep2', 'jpeg', '2.ประสิทธิภาพการผลิต_Step-2_บางคล้า')" type="button">Export JPG</button>
+          </div>
+        </div>
+        <div class="canvas-scroll"><canvas id="canvasStep2"></canvas></div>
+      </article>
+
+      <!-- Card 3: Step-3 -->
+      <article id="cardStep3" class="report-card card">
+        <div class="report-card-header">
+          <div class="report-title-row">
+            <input type="checkbox" class="report-select-chk" data-cid="canvasStep3" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+            <div>
+              <h2>รูปที่ 3: ประสิทธิภาพการผลิต Step-3 (บางคล้า)</h2>
+              <span id="metaStep3" class="meta-sub"></span>
+            </div>
+          </div>
+          <div class="export-btns">
+            <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasStep3', 'Step-3')" type="button">📋 Copy รูป</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasStep3', 'png', '3.ประสิทธิภาพการผลิต_Step-3_บางคล้า')" type="button">Export PNG</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasStep3', 'jpeg', '3.ประสิทธิภาพการผลิต_Step-3_บางคล้า')" type="button">Export JPG</button>
+          </div>
+        </div>
+        <div class="canvas-scroll"><canvas id="canvasStep3"></canvas></div>
+      </article>
+
+      <!-- Card 4: Step-5 -->
+      <article id="cardStep5" class="report-card card">
+        <div class="report-card-header">
+          <div class="report-title-row">
+            <input type="checkbox" class="report-select-chk" data-cid="canvasStep5" checked title="เลือกส่งรูปนี้เข้า LINE / Export" />
+            <div>
+              <h2>รูปที่ 4: ประสิทธิภาพการผลิต เลือดหมูก้อนปรุงรสพาสเจอร์ไรซ์ (Step-5)</h2>
+              <span id="metaStep5" class="meta-sub"></span>
+            </div>
+          </div>
+          <div class="export-btns">
+            <button class="btn btn-secondary btn-sm" onclick="copyCanvasToClipboard('canvasStep5', 'Step-5')" type="button">📋 Copy รูป</button>
+            <button class="btn btn-primary btn-sm" onclick="exportCanvas('canvasStep5', 'png', '4.ประสิทธิภาพการผลิต_Step-5_บางคล้า')" type="button">Export PNG</button>
+            <button class="btn btn-outline btn-sm" onclick="exportCanvas('canvasStep5', 'jpeg', '4.ประสิทธิภาพการผลิต_Step-5_บางคล้า')" type="button">Export JPG</button>
+          </div>
+        </div>
+        <div id="potEditorBar" class="pot-editor"></div>
+        <div class="canvas-scroll"><canvas id="canvasStep5"></canvas></div>
+      </article>
+    </main>
+  </div>
+
+  <!-- LINE Settings Modal -->
+  <div id="lineModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <h2>ตั้งค่าส่งรายงานเข้า LINE อัตโนมัติ (LINE Messaging API)</h2>
+        <button id="btnCloseLineModal" class="btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:13px; color:var(--muted);">
+          เชื่อมต่อผ่าน <strong>Google Apps Script Web App</strong> (ใช้ Relay URL เดียวกับ Dispatch v4 ได้เลย) เพื่อส่งรูป Step 1–5 เรียงลำดับเข้ากลุ่ม LINE
+        </p>
+        <div class="control-group">
+          <label for="inpLineRelayUrl">Web App Relay URL (Google Apps Script URL)</label>
+          <input id="inpLineRelayUrl" type="text" placeholder="https://script.google.com/macros/s/xxxxx/exec" />
+        </div>
+        <div class="control-group">
+          <label for="inpLineSecret">รหัสลับเชื่อมต่อ (Shared Secret)</label>
+          <input id="inpLineSecret" type="text" placeholder="เช่น YOUR_SHARED_SECRET" />
+        </div>
+        <div class="control-group">
+          <label>รายการห้อง LINE ปลายทาง</label>
+          <div id="lineGroupsList" class="line-groups-list"></div>
+          <div class="line-group-add-row" style="margin-top:6px;">
+            <input id="inpNewGroupName" type="text" placeholder="ชื่อห้อง เช่น ห้องรายงานผลิต" />
+            <input id="inpNewGroupId" type="text" placeholder="Cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+            <button id="btnAddLineGroup" class="btn btn-secondary btn-sm" type="button">+ เพิ่มห้อง</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label for="selLineImgFormat">นามสกุลรูปที่ส่งเข้า LINE</label>
+          <select id="selLineImgFormat">
+            <option value="jpeg" selected>JPG (ส่งเร็ว ไฟล์เล็ก)</option>
+            <option value="png">PNG (คมชัดสูงสุด)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelLineModal" class="btn btn-outline" type="button">ยกเลิก</button>
+        <button id="btnSaveLineSettings" class="btn btn-line" type="button">บันทึกการตั้งค่า LINE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Running Pig Loading Popup -->
+  <div id="pigLoadingModal" class="pig-loading-overlay hidden" role="status" aria-live="polite">
+    <div class="pig-loading-card">
+      <div class="pig-stage">
+        <div class="pig-track-line"></div>
+        <svg class="pig-svg" viewBox="0 0 132 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse class="pig-shadow" cx="64" cy="73" rx="28" ry="4.5" fill="#0E6B47" />
+          <g class="pig-dust-1">
+            <circle cx="28" cy="64" r="4.5" fill="#CFE3D9" />
+            <circle cx="22" cy="67" r="3" fill="#DDECE4" />
+          </g>
+          <g class="pig-dust-2">
+            <circle cx="32" cy="66" r="3.5" fill="#DCECE4" />
+          </g>
+          <g class="pig-body-group">
+            <rect class="pig-leg-b2" x="41" y="55" width="7" height="14" rx="3.5" fill="#E38FA0" />
+            <rect class="pig-leg-f2" x="73" y="55" width="7" height="14" rx="3.5" fill="#E38FA0" />
+            <path class="pig-tail" d="M36 44 C28 43, 27 36, 33 36 C37 36, 37 41, 32 42" fill="none" stroke="#E07D92" stroke-width="2.6" stroke-linecap="round" />
+            <ellipse cx="62" cy="46" rx="27" ry="18" fill="#FAD0D8" stroke="#E08598" stroke-width="2" />
+            <path d="M77 33 Q82 46 77 59" fill="none" stroke="#0E6B47" stroke-width="4.5" stroke-linecap="round" />
+            <rect class="pig-leg-b1" x="47" y="56" width="7.5" height="14.5" rx="3.7" fill="#F4A8B8" stroke="#E08598" stroke-width="1.4" />
+            <rect class="pig-leg-f1" x="79" y="56" width="7.5" height="14.5" rx="3.7" fill="#F4A8B8" stroke="#E08598" stroke-width="1.4" />
+            <circle cx="88" cy="42" r="14.5" fill="#FAD0D8" stroke="#E08598" stroke-width="2" />
+            <path class="pig-ear" d="M81 30 C79 22, 89 22, 90 30 Z" fill="#F4A8B8" stroke="#E08598" stroke-width="1.6" stroke-linejoin="round" />
+            <ellipse cx="101.5" cy="44.5" rx="6.2" ry="5" fill="#F49CAE" stroke="#E08598" stroke-width="1.6" />
+            <circle cx="99.8" cy="44.2" r="1.2" fill="#8C3D4E" />
+            <circle cx="103.2" cy="44.2" r="1.2" fill="#8C3D4E" />
+            <path d="M89.5 38.5 Q92 35.8 94.5 38.5" fill="none" stroke="#1A2420" stroke-width="2" stroke-linecap="round" />
+            <ellipse cx="90.5" cy="44" rx="3" ry="1.8" fill="#F28FA4" opacity="0.65" />
+          </g>
+        </svg>
+      </div>
+      <div class="pig-loading-title">กำลังอ่านและประมวลผลไฟล์ Excel...</div>
+      <div id="pigLoadingText" class="pig-loading-text">กรุณารอสักครู่</div>
+      <div class="pig-progress-bar"><div class="pig-progress-fill"></div></div>
+      <button id="btnCancelPigLoading" class="pig-cancel-btn hidden" type="button" onclick="cancelActiveTask()">ยกเลิก (กด ESC)</button>
+    </div>
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="prwToast" class="prw-toast hidden" role="status" aria-live="polite">
+    <div id="prwToastIcon" class="prw-toast-icon">✓</div>
+    <div id="prwToastText" class="prw-toast-text"></div>
+    <button id="prwToastClose" class="prw-toast-close" type="button" title="ปิด" onclick="hideToast()">✕</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Constants & State
+    // =========================================================================
+    const THAI_MONTH_FULL = {
+      1: "มกราคม", 2: "กุมภาพันธ์", 3: "มีนาคม", 4: "เมษายน",
+      5: "พฤษภาคม", 6: "มิถุนายน", 7: "กรกฎาคม", 8: "สิงหาคม",
+      9: "กันยายน", 10: "ตุลาคม", 11: "พฤศจิกายน", 12: "ธันวาคม",
+    };
+    const THAI_MONTH_SHORT = {
+      1: "ม.ค.", 2: "ก.พ.", 3: "มี.ค.", 4: "เม.ย.",
+      5: "พ.ค.", 6: "มิ.ย.", 7: "ก.ค.", 8: "ส.ค.",
+      9: "ก.ย.", 10: "ต.ค.", 11: "พ.ย.", 12: "ธ.ค.",
+    };
+
+    const STEP3_STATIONS = [
+      { code: "SL01", name: "ตัดแต่งพิเศษ 1" },
+      { code: "SL02", name: "ตัดแต่งพิเศษ 2" },
+      { code: "SL03", name: "ตัดแต่งพิเศษ 3" },
+      { code: "SL04", name: "ตัดแต่งพิเศษ 4" },
+      { code: "SL05", name: "ตัดแต่งพิเศษ 5" },
+      { code: "SL06", name: "ตัดแต่งพิเศษ 6" },
+      { code: "SL07", name: "ตัดแต่งพิเศษ 7" },
+      { code: "SL08", name: "ตัดแต่งพิเศษ 8 (TT)" },
+      { code: "SL09", name: "ตัดแต่งพิเศษ 9 (Makro)" },
+    ];
+
+    const CACHE_KEY = "bangkla_step_report_cache_v1";
+    const LINE_STORAGE_KEY = "prw_dispatch_line_cfg_v1";
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      data: null,       // { fileName, monthNum, yearBE, days: { [day]: {...} }, potOverrides: {}, step1Overrides: {} }
+      activeTab: "all",
+      step5EditDay: null,
+      activeTaskController: null,
+      toastTimer: null,
+      modalLineGroups: [],
+      modalDefaultGroupId: "",
+    };
+
+    // =========================================================================
+    // 2. UI Feedback (Pig Loading + Toast)
+    // =========================================================================
+    function showLoading(text, cancellable = true) {
+      $("pigLoadingText").textContent = text || "กำลังดำเนินการ...";
+      $("btnCancelPigLoading").classList.toggle("hidden", !cancellable);
+      $("pigLoadingModal").classList.remove("hidden");
+    }
+    function updateLoading(text) {
+      $("pigLoadingText").textContent = text;
+    }
+    function hideLoading() {
+      $("pigLoadingModal").classList.add("hidden");
+    }
+    function showToast(text, isError = false, duration = 4200) {
+      const el = $("prwToast");
+      el.classList.toggle("error", !!isError);
+      $("prwToastIcon").textContent = isError ? "!" : "✓";
+      $("prwToastText").textContent = text;
+      el.classList.remove("hidden");
+      clearTimeout(state.toastTimer);
+      if (duration > 0) state.toastTimer = setTimeout(hideToast, duration);
+    }
+    function hideToast() {
+      $("prwToast").classList.add("hidden");
+    }
+    function cancelActiveTask() {
+      if (state.activeTaskController) {
+        state.activeTaskController.abort();
+      }
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("pigLoadingModal").classList.contains("hidden")) {
+        cancelActiveTask();
+      }
+    });
+
+    // =========================================================================
+    // 3. Zero-Dependency ZIP Reader & Writer (from PRW Dispatch v4)
+    // =========================================================================
+    class ZipArchive {
+      constructor(buffer) {
+        this.buf = buffer;
+        this.u8 = new Uint8Array(buffer);
+        this.dv = new DataView(buffer);
+        this.entries = new Map();
+        this._parseCentralDirectory();
+      }
+      _parseCentralDirectory() {
+        const { u8, dv } = this;
+        const minPos = Math.max(0, u8.length - 65557);
+        let eocdPos = -1;
+        for (let i = u8.length - 22; i >= minPos; i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+        }
+        if (eocdPos < 0) throw new Error("ไม่ใช่ไฟล์ .xlsx / ZIP ที่ถูกต้อง");
+
+        let cdOffset = dv.getUint32(eocdPos + 16, true);
+        let totalEntries = dv.getUint16(eocdPos + 10, true);
+
+        if (cdOffset === 0xffffffff || totalEntries === 0xffff) {
+          for (let i = eocdPos - 20; i >= Math.max(0, eocdPos - 100); i--) {
+            if (dv.getUint32(i, true) === 0x07064b50) {
+              const z64Off = Number(dv.getBigUint64(i + 8, true));
+              if (dv.getUint32(z64Off, true) === 0x06064b50) {
+                totalEntries = Number(dv.getBigUint64(z64Off + 32, true));
+                cdOffset = Number(dv.getBigUint64(z64Off + 48, true));
+              }
+              break;
+            }
+          }
+        }
+
+        const dec = new TextDecoder("utf-8");
+        let pos = cdOffset;
+        for (let idx = 0; idx < totalEntries && pos + 46 <= u8.length; idx++) {
+          if (dv.getUint32(pos, true) !== 0x02014b50) break;
+          const method = dv.getUint16(pos + 10, true);
+          const crc32 = dv.getUint32(pos + 16, true);
+          let compSize = dv.getUint32(pos + 20, true);
+          let uncompSize = dv.getUint32(pos + 24, true);
+          const nameLen = dv.getUint16(pos + 28, true);
+          const extraLen = dv.getUint16(pos + 30, true);
+          const commentLen = dv.getUint16(pos + 32, true);
+          let localOffset = dv.getUint32(pos + 42, true);
+          const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+
+          if (compSize === 0xffffffff || uncompSize === 0xffffffff || localOffset === 0xffffffff) {
+            let exPos = pos + 46 + nameLen;
+            const exEnd = exPos + extraLen;
+            while (exPos + 4 <= exEnd) {
+              const hdrId = dv.getUint16(exPos, true);
+              const hdrSz = dv.getUint16(exPos + 2, true);
+              if (hdrId === 0x0001) {
+                let p = exPos + 4;
+                if (uncompSize === 0xffffffff) { uncompSize = Number(dv.getBigUint64(p, true)); p += 8; }
+                if (compSize === 0xffffffff) { compSize = Number(dv.getBigUint64(p, true)); p += 8; }
+                if (localOffset === 0xffffffff) { localOffset = Number(dv.getBigUint64(p, true)); }
+                break;
+              }
+              exPos += 4 + hdrSz;
+            }
+          }
+          this.entries.set(name, { name, method, crc32, compSize, uncompSize, localOffset });
+          pos += 46 + nameLen + extraLen + commentLen;
+        }
+      }
+      has(name) { return this.entries.has(name); }
+      _getCompressedSlice(name) {
+        const entry = this.entries.get(name);
+        if (!entry) throw new Error(`ไม่พบไฟล์ภายใน ZIP: ${name}`);
+        const p = entry.localOffset;
+        if (this.dv.getUint32(p, true) !== 0x04034b50) throw new Error(`Local header เสียหาย: ${name}`);
+        const fnLen = this.dv.getUint16(p + 26, true);
+        const exLen = this.dv.getUint16(p + 28, true);
+        const dataStart = p + 30 + fnLen + exLen;
+        return { entry, slice: this.u8.subarray(dataStart, dataStart + entry.compSize) };
+      }
+      getTextStream(name) {
+        const { entry, slice } = this._getCompressedSlice(name);
+        let stream = new Blob([slice]).stream();
+        if (entry.method === 8) stream = stream.pipeThrough(new DecompressionStream("deflate-raw"));
+        else if (entry.method !== 0) throw new Error(`ไม่รองรับวิธีบีบอัด ZIP method=${entry.method}`);
+        return stream.pipeThrough(new TextDecoderStream("utf-8"));
+      }
+      async readText(name) {
+        const { entry, slice } = this._getCompressedSlice(name);
+        if (entry.method === 0) return new TextDecoder("utf-8").decode(slice);
+        if (entry.method === 8) {
+          const stream = new Blob([slice]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+          return await new Response(stream).text();
+        }
+        throw new Error(`ไม่รองรับวิธีบีบอัด ZIP method=${entry.method}`);
+      }
+    }
+
+    // Simple STORE ZipWriter for Export All PNG/JPG
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32Bytes(u8) {
+      let c = 0xffffffff;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const centrals = [];
+      let offset = 0;
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.bytes;
+        const crc = crc32Bytes(data);
+        const lh = new ArrayBuffer(30);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        parts.push(new Uint8Array(lh), nameBytes, data);
+
+        const ch = new ArrayBuffer(46);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centrals.push(new Uint8Array(ch), nameBytes);
+        offset += 30 + nameBytes.length + data.length;
+      }
+      let cdSize = 0;
+      for (const c of centrals) cdSize += c.length;
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...centrals, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    // =========================================================================
+    // 4. Streaming XLSX Parser for ผลิตบางคล้า.xlsx
+    // =========================================================================
+    function decodeXmlEntities(s) {
+      if (!s || !s.includes("&")) return s;
+      return s.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_, e) => {
+        if (e === "amp") return "&";
+        if (e === "lt") return "<";
+        if (e === "gt") return ">";
+        if (e === "quot") return '"';
+        if (e === "apos") return "'";
+        if (e.startsWith("#x")) return String.fromCodePoint(parseInt(e.slice(2), 16));
+        if (e.startsWith("#")) return String.fromCodePoint(parseInt(e.slice(1), 10));
+        return `&${e};`;
+      });
+    }
+
+    async function loadSharedStrings(zip) {
+      if (!zip.has("xl/sharedStrings.xml")) return [];
+      const txt = await zip.readText("xl/sharedStrings.xml");
+      const res = [];
+      let pos = 0;
+      const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+      while (true) {
+        const sIdx = txt.indexOf("<si", pos);
+        if (sIdx < 0) break;
+        const gt = txt.indexOf(">", sIdx);
+        if (gt < 0) break;
+        const eIdx = txt.indexOf("</si>", gt);
+        if (eIdx < 0) break;
+        const inner = txt.slice(gt + 1, eIdx);
+        tRe.lastIndex = 0;
+        let out = "";
+        let m;
+        while ((m = tRe.exec(inner)) !== null) out += decodeXmlEntities(m[1]);
+        res.push(out);
+        pos = eIdx + 5;
+      }
+      return res;
+    }
+
+    async function getSheetsMap(zip) {
+      const parser = new DOMParser();
+      const wb = parser.parseFromString(await zip.readText("xl/workbook.xml"), "application/xml");
+      const rels = parser.parseFromString(await zip.readText("xl/_rels/workbook.xml.rels"), "application/xml");
+      const relMap = {};
+      for (const r of rels.getElementsByTagName("Relationship")) {
+        relMap[r.getAttribute("Id")] = r.getAttribute("Target");
+      }
+      const out = [];
+      for (const s of wb.getElementsByTagName("sheet")) {
+        const name = s.getAttribute("name");
+        const rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+        let target = (relMap[rid] || "").replace(/^\/+/, "");
+        if (!target.startsWith("xl/")) target = "xl/" + target;
+        out.push({ name, target });
+      }
+      return out;
+    }
+
+    function toNum(v) {
+      if (v == null || v === "" || v === "-") return 0;
+      const s = String(v).trim();
+      if (!s || s.startsWith("#")) return 0;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function excelSerialToAD(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num) || num < 30000 || num > 80000) return null;
+      const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(num) * 86400000);
+      return {
+        yearAD: dt.getUTCFullYear(),
+        yearBE: dt.getUTCFullYear() + 543,
+        month: dt.getUTCMonth() + 1,
+        day: dt.getUTCDate(),
+      };
+    }
+
+    async function streamWorksheetRows(zip, sheetPath, ss, onHeader, onDataRow, onProgress, abortCtrl) {
+      const reader = zip.getTextStream(sheetPath).getReader();
+      let buf = "";
+      let rowCount = 0;
+      let neededCols = null;
+
+      const extractRowCells = (inner, filterSet) => {
+        const out = {};
+        let p = 0;
+        const len = inner.length;
+        while (p < len) {
+          const cStart = inner.indexOf("<c ", p);
+          if (cStart < 0) break;
+          const gt = inner.indexOf(">", cStart + 3);
+          if (gt < 0) break;
+          const selfClosed = inner[gt - 1] === "/";
+          const rIdx = inner.indexOf('r="', cStart + 3);
+          if (rIdx < 0 || rIdx > gt) { p = gt + 1; continue; }
+          let colEnd = rIdx + 3;
+          while (colEnd < gt) {
+            const ch = inner.charCodeAt(colEnd);
+            if (ch >= 65 && ch <= 90) colEnd++;
+            else break;
+          }
+          const col = inner.slice(rIdx + 3, colEnd);
+          if (selfClosed) { p = gt + 1; continue; }
+          const cEnd = inner.indexOf("</c>", gt + 1);
+          if (cEnd < 0) break;
+
+          if (!filterSet || filterSet.has(col)) {
+            const tIdx = inner.indexOf('t="', cStart + 3);
+            const isInline = tIdx >= 0 && tIdx < gt && inner.slice(tIdx + 3, tIdx + 12) === "inlineStr";
+            if (isInline) {
+              const tStart = inner.indexOf("<t", gt + 1);
+              if (tStart >= 0 && tStart < cEnd) {
+                const tGt = inner.indexOf(">", tStart);
+                const tEnd = inner.indexOf("</t>", tGt);
+                if (tGt >= 0 && tEnd > tGt && tEnd < cEnd) {
+                  out[col] = decodeXmlEntities(inner.slice(tGt + 1, tEnd));
+                }
+              }
+            } else {
+              const vStart = inner.indexOf("<v>", gt + 1);
+              if (vStart >= 0 && vStart < cEnd) {
+                const vEnd = inner.indexOf("</v>", vStart + 3);
+                if (vEnd >= 0 && vEnd <= cEnd) {
+                  const rawV = inner.slice(vStart + 3, vEnd);
+                  if (tIdx >= 0 && tIdx < gt && inner[tIdx + 3] === "s" && inner[tIdx + 4] === '"') {
+                    out[col] = ss[Number(rawV)] ?? "";
+                  } else {
+                    out[col] = decodeXmlEntities(rawV);
+                  }
+                }
+              }
+            }
+          }
+          p = cEnd + 4;
+        }
+        return out;
+      };
+
+      while (true) {
+        if (abortCtrl && abortCtrl.signal.aborted) {
+          try { await reader.cancel(); } catch (_) {}
+          throw new DOMException("Aborted", "AbortError");
+        }
+        const { value, done } = await reader.read();
+        if (value) buf += value;
+        let pos = 0;
+        while (true) {
+          const rStart = buf.indexOf("<row ", pos);
+          if (rStart < 0) {
+            buf = buf.slice(Math.max(0, buf.length - 8));
+            break;
+          }
+          const rGt = buf.indexOf(">", rStart + 5);
+          if (rGt < 0) { buf = buf.slice(rStart); break; }
+          if (buf[rGt - 1] === "/") { pos = rGt + 1; continue; }
+          const rEnd = buf.indexOf("</row>", rGt + 1);
+          if (rEnd < 0) { buf = buf.slice(rStart); break; }
+
+          rowCount++;
+          const inner = buf.slice(rGt + 1, rEnd);
+          if (rowCount === 1) {
+            neededCols = onHeader(extractRowCells(inner, null));
+          } else if (neededCols && neededCols.size > 0) {
+            onDataRow(extractRowCells(inner, neededCols));
+          }
+          if (onProgress && rowCount % 15000 === 0) onProgress(rowCount);
+          pos = rEnd + 6;
+        }
+        if (done) break;
+      }
+      return rowCount;
+    }
+
+    function createEmptyDay(day) {
+      const s3 = {};
+      for (const st of STEP3_STATIONS) s3[st.code] = { inW: 0, outW: 0 };
+      return {
+        day,
+        step1: {
+          white: { qty: 0, inW: 0, outW: 0 },
+          black: { qty: 0, inW: 0, outW: 0 },
+          p:     { qty: 0, inW: 0, outW: 0 },
+          parts: { carcass: 0, head: 0, offal: 0, other: 0 },
+        },
+        step2: {
+          cutCount: 0,
+          inW225: 0,
+          outW169: 0,
+          marketCarcass: 0,
+        },
+        step3: {
+          stations: s3,
+          totalIn: 0,
+          totalOut: 0,
+        },
+        step5: {
+          normal: 0,
+          sg: 0,
+        },
+      };
+    }
+
+    function mapBreedKey(jobId, breedStr) {
+      const j = String(jobId || "").trim();
+      if (j === "11000") return "white";
+      if (j === "12000") return "black";
+      if (j === "14000") return "p";
+      const b = String(breedStr || "").trim();
+      if (b.includes("ดำ") || b.toUpperCase().includes("KURO")) return "black";
+      if (b.includes("P") || b.includes("ชีวา")) return "p";
+      if (b.includes("ขาว")) return "white";
+      return null;
+    }
+
+    async function parseProductionXlsx(file, abortCtrl) {
+      showLoading(`กำลังเปิดไฟล์ ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`, true);
+      const buf = await file.arrayBuffer();
+      if (abortCtrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+      const zip = new ZipArchive(buf);
+      const sheets = await getSheetsMap(zip);
+      const allDocSheet = sheets.find((s) => s.name.trim().toLowerCase() === "data alldoc") ||
+                          sheets.find((s) => s.name.toLowerCase().includes("alldoc"));
+      const exp80Sheet  = sheets.find((s) => s.name.trim().toLowerCase() === "export (80,81)") ||
+                          sheets.find((s) => s.name.includes("80") && s.name.includes("81"));
+
+      if (!allDocSheet) {
+        throw new Error(`ไม่พบชีต "data alldoc" ในไฟล์ ${file.name}`);
+      }
+
+      updateLoading("กำลังโหลด Shared Strings...");
+      const ss = await loadSharedStrings(zip);
+      if (abortCtrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+      const days = {};
+      const ensureDay = (d) => {
+        if (!days[d]) days[d] = createEmptyDay(d);
+        return days[d];
+      };
+      const monthVotes = {};
+
+      // 1) Stream data alldoc
+      let colMap = {};
+      const allDocRows = await streamWorksheetRows(
+        zip,
+        allDocSheet.target,
+        ss,
+        (hdr) => {
+          const findCol = (names, fallback) => {
+            for (const [col, val] of Object.entries(hdr)) {
+              const t = String(val || "").trim();
+              if (names.includes(t)) return col;
+            }
+            return fallback;
+          };
+          colMap = {
+            createDate: findCol(["CREATE_DATE"], "C"),
+            docType:    findCol(["STK_DOC_TYPE"], "D"),
+            brand:      findCol(["BRAND_CODE"], "G"),
+            qty:        findCol(["STOCK_QTY"], "K"),
+            wghKg:      findCol(["STOCK_WGH"], "L"),
+            machine:    findCol(["REF_MACHINE_CODE"], "S"),
+            jobId:      findCol(["JOB_ID"], "T"),
+            breed:      findCol(["สายพันธุ์"], "X"),
+            wghTon:     findCol(["น้ำหนัก"], "Z"),
+            day:        findCol(["วันที่"], "AB"),
+            meatGroup3: findCol(["กลุ่มเนื้อ3"], "AL"),
+            issue:      findCol(["เบิก"], "AO"),
+            ret:        findCol(["ส่งคืน"], "AP"),
+            yieldOut:   findCol(["ผลได้"], "AQ"),
+            step:       findCol(["step"], "AR"),
+          };
+          return new Set(Object.values(colMap).filter(Boolean));
+        },
+        (cells) => {
+          const dayNum = Math.round(toNum(cells[colMap.day]));
+          if (dayNum < 1 || dayNum > 31) return;
+
+          // Detect month/year from CREATE_DATE (AD serial)
+          if (Object.keys(monthVotes).length < 50 && cells[colMap.createDate]) {
+            const dt = excelSerialToAD(cells[colMap.createDate]);
+            if (dt) {
+              const mk = `${dt.yearBE}-${dt.month}`;
+              monthVotes[mk] = (monthVotes[mk] || 0) + 1;
+            }
+          }
+
+          const docType = String(cells[colMap.docType] || "").trim();
+          const stepVal = String(cells[colMap.step] || "").trim();
+          const jobId = String(cells[colMap.jobId] || "").trim();
+          const mg3 = String(cells[colMap.meatGroup3] || "").trim();
+          const wTon = cells[colMap.wghTon] != null && cells[colMap.wghTon] !== ""
+            ? toNum(cells[colMap.wghTon])
+            : toNum(cells[colMap.wghKg]) / 1000;
+
+          // --- STEP 1 ---
+          if (docType === "223" && mg3 === "กลุ่มหมูเป็น") {
+            const bk = mapBreedKey(jobId, cells[colMap.breed]);
+            if (bk) {
+              const d = ensureDay(dayNum);
+              d.step1[bk].qty += toNum(cells[colMap.qty]);
+              d.step1[bk].inW += wTon;
+            }
+          } else if (docType === "167" && (jobId === "11000" || jobId === "12000" || jobId === "14000")) {
+            const bk = mapBreedKey(jobId, cells[colMap.breed]);
+            if (bk && (mg3 === "หมูซีก RAW" || mg3 === "กลุ่มหัวหมู" || mg3 === "กลุ่มเครื่องใน" || mg3 === "กลุ่มเศษอื่นๆ")) {
+              const d = ensureDay(dayNum);
+              d.step1[bk].outW += wTon;
+              if (mg3 === "หมูซีก RAW") d.step1.parts.carcass += wTon;
+              else if (mg3 === "กลุ่มหัวหมู") d.step1.parts.head += wTon;
+              else if (mg3 === "กลุ่มเครื่องใน") d.step1.parts.offal += wTon;
+              else if (mg3 === "กลุ่มเศษอื่นๆ") d.step1.parts.other += wTon;
+            }
+          }
+
+          // --- STEP 2 ---
+          if (stepVal === "Step2") {
+            const d = ensureDay(dayNum);
+            if (docType === "225") {
+              d.step2.cutCount += 1;
+              d.step2.inW225 += wTon;
+            } else if (docType === "169") {
+              d.step2.outW169 += wTon;
+            }
+          }
+
+          // --- STEP 3 ---
+          if (stepVal === "Step3") {
+            const d = ensureDay(dayNum);
+            const inNet = toNum(cells[colMap.issue]) - toNum(cells[colMap.ret]);
+            const outNet = toNum(cells[colMap.yieldOut]);
+            const mc = String(cells[colMap.machine] || "").trim().toUpperCase();
+            if (d.step3.stations[mc]) {
+              d.step3.stations[mc].inW += inNet;
+              d.step3.stations[mc].outW += outNet;
+            }
+            d.step3.totalIn += inNet;
+            d.step3.totalOut += outNet;
+          }
+
+          // --- STEP 5 ---
+          if (docType === "168") {
+            const br = String(cells[colMap.brand] || "").trim();
+            if (br === "94128011") {
+              ensureDay(dayNum).step5.normal += toNum(cells[colMap.qty]);
+            } else if (br === "91628001") {
+              ensureDay(dayNum).step5.sg += toNum(cells[colMap.qty]);
+            }
+          }
+        },
+        (rows) => updateLoading(`กำลังสตรีมชีต data alldoc... อ่านแล้ว ${rows.toLocaleString()} แถว`),
+        abortCtrl
+      );
+
+      // 2) Stream Export (80,81) for Step-2 Market Carcass
+      let expRows = 0;
+      if (exp80Sheet) {
+        let eMap = {};
+        expRows = await streamWorksheetRows(
+          zip,
+          exp80Sheet.target,
+          ss,
+          (hdr) => {
+            const findCol = (names, fallback) => {
+              for (const [col, val] of Object.entries(hdr)) {
+                const t = String(val || "").trim();
+                if (names.includes(t)) return col;
+              }
+              return fallback;
+            };
+            eMap = {
+              docType: findCol(["STK_DOC_TYPE"], "C"),
+              qty:     findCol(["STOCK_QTY"], "J"),
+              group:   findCol(["กลุ่ม"], "X"),
+              docName: findCol(["ประเภทเอกสาร"], "Z"),
+              day:     findCol(["วันที่"], "AA"),
+            };
+            return new Set(Object.values(eMap).filter(Boolean));
+          },
+          (cells) => {
+            const dayNum = Math.round(toNum(cells[eMap.day]));
+            if (dayNum < 1 || dayNum > 31) return;
+            const grp = String(cells[eMap.group] || "").trim();
+            const dName = String(cells[eMap.docName] || "").trim();
+            const dType = String(cells[eMap.docType] || "").trim();
+            if (grp === "หมูซีก" && (dName === "รายการรับแปรสภาพ" || dType === "81")) {
+              ensureDay(dayNum).step2.marketCarcass += toNum(cells[eMap.qty]);
+            }
+          },
+          (rows) => updateLoading(`กำลังสตรีมชีต Export (80,81)... อ่านแล้ว ${rows.toLocaleString()} แถว`),
+          abortCtrl
+        );
+      }
+
+      // Resolve month & yearBE
+      let yearBE = new Date().getFullYear() + 543;
+      let monthNum = new Date().getMonth() + 1;
+      const topMonth = Object.entries(monthVotes).sort((a, b) => b[1] - a[1])[0];
+      if (topMonth) {
+        const [y, m] = topMonth[0].split("-").map(Number);
+        yearBE = y;
+        monthNum = m;
+      }
+
+      return {
+        fileName: file.name,
+        parsedAt: new Date().toISOString(),
+        allDocRows,
+        expRows,
+        monthNum,
+        yearBE,
+        days,
+        potOverrides: {},
+        step1Overrides: {},
+      };
+    }
+
+    // =========================================================================
+    // 5. Data Helpers & Controls
+    // =========================================================================
+    function getSortedDays() {
+      if (!state.data) return [];
+      return Object.keys(state.data.days).map(Number).sort((a, b) => a - b);
+    }
+
+    function getStep1Days(allDays) {
+      return allDays.filter((d) => {
+        const s = state.data.days[d].step1;
+        return (s.white.qty + s.black.qty + s.p.qty) > 0;
+      });
+    }
+
+    function getActiveDays(predicate) {
+      const end = Number($("selEndDay").value) || 31;
+      const count = Number($("selDaysCount").value);
+      const eligible = getSortedDays().filter((d) => d <= end && predicate(state.data.days[d]));
+      return count > 0 ? eligible.slice(-count) : eligible;
+    }
+
+    function getStep1Parts(dayNum) {
+      const base = state.data?.days?.[dayNum]?.step1?.parts || { carcass: 0, head: 0, offal: 0, other: 0 };
+      const ov = state.data?.step1Overrides?.[dayNum];
+      if (!ov) return { ...base };
+      return {
+        carcass: ov.carcass != null ? Number(ov.carcass) : base.carcass,
+        head:    ov.head    != null ? Number(ov.head)    : base.head,
+        offal:   ov.offal   != null ? Number(ov.offal)   : base.offal,
+        other:   ov.other   != null ? Number(ov.other)   : base.other,
+      };
+    }
+
+    function renderStep1PartsEditor(cutoffDay) {
+      const bar = $("step1PartsEditor");
+      const dayObj = state.data?.days?.[cutoffDay];
+      if (!dayObj) { bar.innerHTML = ""; return; }
+      const parts = getStep1Parts(cutoffDay);
+      const s1 = dayObj.step1;
+      const totInW = s1.white.inW + s1.black.inW + s1.p.inW;
+      const totOutW = parts.carcass + parts.head + parts.offal + parts.other;
+      const yld = totInW > 0 ? totOutW / totInW : 0;
+      const hasOv = !!(state.data.step1Overrides && state.data.step1Overrides[cutoffDay]);
+
+      const fields = [
+        { key: "carcass", label: "ซีก" },
+        { key: "head",    label: "หัว" },
+        { key: "offal",   label: "เครื่องใน" },
+        { key: "other",   label: "อื่นๆ" },
+      ];
+      bar.innerHTML = `<span style="font-weight:700;color:#0E6B47;">🔧 ปรับ นน.ตัน Step-1 วันที่ ${cutoffDay} (เทียบ OMS):</span>`;
+      for (const f of fields) {
+        const wrap = document.createElement("label");
+        wrap.className = "pot-item";
+        wrap.innerHTML = `<span>${f.label}:</span><input type="number" step="0.01" min="0" style="width:74px;" value="${Number(parts[f.key] || 0).toFixed(2)}" data-key="${f.key}" /><span>ตัน</span>`;
+        wrap.querySelector("input").addEventListener("change", (e) => {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          if (!state.data.step1Overrides) state.data.step1Overrides = {};
+          const cur = getStep1Parts(cutoffDay);
+          cur[f.key] = v;
+          state.data.step1Overrides[cutoffDay] = cur;
+          saveCacheIfEnabled();
+          renderStep1();
+        });
+        bar.appendChild(wrap);
+      }
+      const badge = document.createElement("span");
+      badge.style.cssText = "font-weight:700;color:#1E5A8A;margin-left:4px;";
+      badge.textContent = `Yield รวม: ${fmtPct(yld, 2)}`;
+      bar.appendChild(badge);
+
+      if (hasOv) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-outline btn-sm";
+        btn.style.cssText = "padding:3px 9px;font-size:12px;margin-left:auto;";
+        btn.textContent = "↺ คืนค่าจากไฟล์";
+        btn.addEventListener("click", () => {
+          if (state.data.step1Overrides) delete state.data.step1Overrides[cutoffDay];
+          saveCacheIfEnabled();
+          renderStep1();
+          showToast(`คืนค่า นน.ตัน Step-1 วันที่ ${cutoffDay} กลับตามไฟล์แล้ว`);
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function getPotCount(dayNum) {
+      const ov = state.data?.potOverrides?.[dayNum];
+      if (ov != null && Number(ov) > 0) return Number(ov);
+      const s5 = state.data?.days?.[dayNum]?.step5;
+      if (!s5) return 0;
+      const total = s5.normal + s5.sg;
+      if (total <= 0) return 0;
+      const potCap = Math.max(100, Number($("inpStep5PotCap").value) || 1700);
+      return Math.max(1, Math.floor(total / potCap));
+    }
+
+    function populateControls() {
+      const allDays = getSortedDays();
+      const s1Days = getStep1Days(allDays);
+      if (allDays.length === 0) return;
+
+      const fillSel = (sel, list, defaultVal) => {
+        sel.innerHTML = "";
+        for (const d of list) {
+          const opt = document.createElement("option");
+          opt.value = d;
+          opt.textContent = `วันที่ ${d} ${THAI_MONTH_FULL[state.data.monthNum] || ""} ${state.data.yearBE}`;
+          sel.appendChild(opt);
+        }
+        sel.value = String(defaultVal);
+      };
+
+      const latestDay = allDays[allDays.length - 1];
+      const latestS1 = s1Days.length ? s1Days[s1Days.length - 1] : latestDay;
+
+      fillSel($("selCutoffDay"), s1Days.length ? s1Days : allDays, latestS1);
+      fillSel($("selEndDay"), allDays, latestDay);
+    }
+
+    function renderPotEditor(daysList) {
+      const bar = $("potEditorBar");
+      const s5Days = daysList.filter((d) => {
+        const s5 = state.data.days[d].step5;
+        return (s5.normal + s5.sg) > 0;
+      });
+      if (!s5Days.length) { bar.innerHTML = ""; return; }
+      const latestDay = s5Days[s5Days.length - 1];
+      if (!state.step5EditDay || !s5Days.includes(state.step5EditDay)) {
+        state.step5EditDay = latestDay;
+      }
+      const curDay = state.step5EditDay;
+      const hasOv = !!(state.data.potOverrides && state.data.potOverrides[curDay] != null);
+
+      bar.innerHTML = `<span style="font-weight:700;color:#0E6B47;">🔧 ปรับจำนวนหม้อต้ม Step-5:</span>`;
+
+      const sel = document.createElement("select");
+      sel.style.cssText = "padding:4px 8px;border:1px solid #9ECBB7;border-radius:7px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:#0E6B47;cursor:pointer;";
+      for (const d of s5Days) {
+        const opt = document.createElement("option");
+        opt.value = String(d);
+        opt.textContent = `วันที่ ${d}${d === latestDay ? " (ล่าสุด)" : ""}`;
+        sel.appendChild(opt);
+      }
+      sel.value = String(curDay);
+      sel.addEventListener("change", (e) => {
+        state.step5EditDay = Number(e.target.value);
+        renderPotEditor(daysList);
+      });
+      bar.appendChild(sel);
+
+      const wrap = document.createElement("label");
+      wrap.className = "pot-item";
+      wrap.innerHTML = `<span>จำนวน:</span><input type="number" min="1" max="30" value="${getPotCount(curDay)}" /><span>หม้อ</span>`;
+      wrap.querySelector("input").addEventListener("change", (e) => {
+        const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+        if (!state.data.potOverrides) state.data.potOverrides = {};
+        state.data.potOverrides[curDay] = val;
+        saveCacheIfEnabled();
+        renderStep5();
+      });
+      bar.appendChild(wrap);
+
+      if (hasOv) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-outline btn-sm";
+        btn.style.cssText = "padding:3px 9px;font-size:12px;margin-left:auto;";
+        btn.textContent = "↺ คืนค่าอัตโนมัติ";
+        btn.addEventListener("click", () => {
+          delete state.data.potOverrides[curDay];
+          saveCacheIfEnabled();
+          renderStep5();
+          showToast(`คืนค่าจำนวนหม้อต้ม วันที่ ${curDay} เป็นค่าประมาณอัตโนมัติแล้ว`);
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    // =========================================================================
+    // 6. Canvas Drawing Primitives (High-DPI Crisp Rendering)
+    // =========================================================================
+    function initCanvas(canvasId, w, h) {
+      const c = $(canvasId);
+      const dpr = 2;
+      c.width = w * dpr;
+      c.height = h * dpr;
+      c.style.width = w + "px";
+      c.style.height = h + "px";
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, w, h);
+      ctx.textBaseline = "middle";
+      return ctx;
+    }
+
+    function fmtNum(v, dec = 0) {
+      if (!Number.isFinite(v)) return "-";
+      return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function fmtPct(v, dec = 1) {
+      if (!Number.isFinite(v)) return "-";
+      return (v * 100).toFixed(dec) + "%";
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+    }
+
+    // --- Shared Dispatch v4 Executive Design System ---
+    const V4_FONT = '"Tahoma", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const V4_THEME = {
+      canvasBg: "#F3F7F5",
+      cardBg: "#FFFFFF",
+      border: "#DCE5E1",
+      borderSoft: "#E7EEEA",
+      ink: "#1A2420",
+      inkSub: "#3B4C45",
+      inkMuted: "#63736C",
+      primary: "#0E6B47",
+      primaryMid: "#168052",
+      primarySoft: "#EAF3EF",
+      primaryBorder: "#C6DFD4",
+      blueDark: "#1E5A8A",
+      blueSoft: "#EFF6FF",
+      amber: "#D97706",
+      amberDark: "#B45309",
+      amberSoft: "#FEF3C7",
+      amberBorder: "#FCD34D",
+      peach: "#E89B54",
+      peachLast: "#D97706",
+      navy: "#13294B",
+    };
+
+    function v4DrawCardShell(ctx, W, H, pad = 16) {
+      ctx.fillStyle = V4_THEME.canvasBg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.08)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 4;
+      drawRoundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 16, V4_THEME.cardBg, null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 16, null, V4_THEME.border);
+    }
+
+    function v4DrawHeader(ctx, x, y, w, title, subtitle, badgeText, accentColor = V4_THEME.primary) {
+      // Left accent bar
+      drawRoundRect(ctx, x, y + 2, 5, 44, 3, accentColor, null);
+      ctx.fillStyle = V4_THEME.ink;
+      ctx.font = `700 20px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, x + 16, y + 15);
+
+      ctx.fillStyle = V4_THEME.inkMuted;
+      ctx.font = `500 12.5px ${V4_FONT}`;
+      ctx.fillText(subtitle, x + 16, y + 37);
+
+      if (badgeText) {
+        ctx.font = `700 12px ${V4_FONT}`;
+        const bw = ctx.measureText(badgeText).width + 24;
+        const bh = 28;
+        const bx = x + w - bw;
+        const by = y + 10;
+        drawRoundRect(ctx, bx, by, bw, bh, 14, V4_THEME.primarySoft, V4_THEME.primaryBorder);
+        ctx.fillStyle = V4_THEME.primary;
+        ctx.textAlign = "center";
+        ctx.fillText(badgeText, bx + bw / 2, by + bh / 2 + 0.5);
+      }
+      // Subtle divider
+      ctx.strokeStyle = V4_THEME.borderSoft;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 56);
+      ctx.lineTo(x + w, y + 56);
+      ctx.stroke();
+    }
+
+    function v4DrawKpiStrip(ctx, x, y, w, h, cards) {
+      const gap = 12;
+      const cw = (w - gap * (cards.length - 1)) / cards.length;
+      cards.forEach((c, idx) => {
+        const cx = x + idx * (cw + gap);
+        ctx.save();
+        ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        drawRoundRect(ctx, cx, y, cw, h, 11, c.bg || "#FFFFFF", null);
+        ctx.restore();
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, cx, y, cw, h, 11, null, c.border || V4_THEME.border);
+        // Left accent strip inside KPI card
+        drawRoundRect(ctx, cx + 1, y + 10, 4, h - 20, 2, c.accent || V4_THEME.primary, null);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = V4_THEME.inkMuted;
+        ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.fillText(c.label || "", cx + 14, y + 19);
+
+        ctx.fillStyle = c.valueColor || V4_THEME.ink;
+        let valSize = 21;
+        ctx.font = `700 ${valSize}px ${V4_FONT}`;
+        while (valSize > 14 && ctx.measureText(c.value || "-").width > cw - 24) {
+          valSize -= 0.5;
+          ctx.font = `700 ${valSize}px ${V4_FONT}`;
+        }
+        ctx.fillText(c.value || "-", cx + 14, y + 44);
+
+        if (c.sub) {
+          ctx.fillStyle = c.subColor || V4_THEME.inkMuted;
+          let subSize = 11;
+          ctx.font = `500 ${subSize}px ${V4_FONT}`;
+          while (subSize > 9 && ctx.measureText(c.sub).width > cw - 22) {
+            subSize -= 0.5;
+            ctx.font = `500 ${subSize}px ${V4_FONT}`;
+          }
+          ctx.fillText(c.sub, cx + 14, y + h - 15);
+        }
+      });
+    }
+
+    function v4DrawPill(ctx, cx, cy, text, bg, fg, fontSize = 11.5, borderColor = null) {
+      ctx.font = `700 ${fontSize}px ${V4_FONT}`;
+      const pw = Math.max(44, ctx.measureText(text).width + 16);
+      const ph = fontSize + 9;
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.08)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 1.5;
+      drawRoundRect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, ph / 2, bg, null);
+      ctx.restore();
+      if (borderColor) {
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, cx - pw / 2, cy - ph / 2, pw, ph, ph / 2, null, borderColor);
+      }
+      ctx.fillStyle = fg;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, cx, cy + 0.5);
+    }
+
+    function v4DrawAvgDashedLine(ctx, plotX, plotW, y, labelText, side = "right", opts = {}) {
+      const lineColor = opts.lineColor || "rgba(148, 163, 184, 0.42)";
+      const tagBg     = opts.tagBg     || "rgba(248, 250, 252, 0.55)";
+      const tagBorder = opts.tagBorder || "rgba(148, 163, 184, 0.48)";
+      const tagText   = opts.tagText   || "#64748B";
+
+      ctx.save();
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(plotX, y);
+      ctx.lineTo(plotX + plotW, y);
+      ctx.stroke();
+      ctx.restore();
+
+      const fontSize = 11.5;
+      ctx.font = `700 ${fontSize}px ${V4_FONT}`;
+      const pw = Math.max(44, ctx.measureText(labelText).width + 14);
+      const ph = 22;
+      const r = 5;
+      const ptr = 5;
+
+      ctx.save();
+      if (side === "right") {
+        const bx = plotX + plotW + ptr + 1;
+        const by = y - ph / 2;
+        ctx.beginPath();
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + pw - r, by);
+        ctx.arcTo(bx + pw, by, bx + pw, by + r, r);
+        ctx.lineTo(bx + pw, by + ph - r);
+        ctx.arcTo(bx + pw, by + ph, bx + pw - r, by + ph, r);
+        ctx.lineTo(bx + r, by + ph);
+        ctx.arcTo(bx, by + ph, bx, by + ph - r, r);
+        ctx.lineTo(bx, y + 4.5);
+        ctx.lineTo(plotX + plotW + 1, y);
+        ctx.lineTo(bx, y - 4.5);
+        ctx.lineTo(bx, by + r);
+        ctx.arcTo(bx, by, bx + r, by, r);
+        ctx.closePath();
+        ctx.fillStyle = tagBg;
+        ctx.fill();
+        ctx.strokeStyle = tagBorder;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = tagText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, bx + pw / 2, y + 0.5);
+      } else {
+        const bx = plotX - ptr - 1 - pw;
+        const by = y - ph / 2;
+        ctx.beginPath();
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + pw - r, by);
+        ctx.arcTo(bx + pw, by, bx + pw, by + r, r);
+        ctx.lineTo(bx + pw, y - 4.5);
+        ctx.lineTo(plotX - 1, y);
+        ctx.lineTo(bx + pw, y + 4.5);
+        ctx.lineTo(bx + pw, by + ph - r);
+        ctx.arcTo(bx + pw, by + ph, bx + pw - r, by + ph, r);
+        ctx.lineTo(bx + r, by + ph);
+        ctx.arcTo(bx, by + ph, bx, by + ph - r, r);
+        ctx.lineTo(bx, by + r);
+        ctx.arcTo(bx, by, bx + r, by, r);
+        ctx.closePath();
+        ctx.fillStyle = tagBg;
+        ctx.fill();
+        ctx.strokeStyle = tagBorder;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = tagText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, bx + pw / 2, y + 0.5);
+      }
+      ctx.restore();
+    }
+
+    function v4DrawFramedStackedBar(ctx, x, baseY, w, maxH, maxVal, segments) {
+      const pad = 2.5;
+      const totalVal = segments.reduce((s, g) => s + (g.val > 0 ? g.val : 0), 0);
+      if (totalVal <= 0) return baseY;
+      const totalInnerH = Math.max(4, Math.min((totalVal / maxVal) * maxH, maxH - pad * 2));
+      const innerW = Math.max(6, w - pad * 2);
+      const innerX = x + pad;
+      const innerBaseY = baseY - pad;
+      const topY = innerBaseY - totalInnerH;
+      const trackY = topY - pad;
+      const trackH = totalInnerH + pad * 2;
+
+      // 1) Recessed translucent outer frame (sharp square corners like Dispatch v4)
+      ctx.save();
+      const trGrad = ctx.createLinearGradient(x, trackY, x + w, trackY);
+      trGrad.addColorStop(0, "#E5ECE9");
+      trGrad.addColorStop(0.5, "#F1F5F3");
+      trGrad.addColorStop(1, "#F7FAF8");
+      ctx.fillStyle = trGrad;
+      ctx.fillRect(x, trackY, w, trackH);
+      ctx.strokeStyle = "#D4DFDA";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, trackY, w, trackH);
+      ctx.restore();
+
+      // 2) Inner stacked segments with drop shadow + 1px white divider + cylindrical sheen (sharp corners)
+      ctx.save();
+      ctx.shadowColor = "rgba(26, 36, 32, 0.16)";
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetX = 0.8;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(innerX, topY, innerW, totalInnerH);
+      ctx.restore();
+
+      ctx.save();
+      let curY = innerBaseY;
+      const segBoxes = [];
+      let drawnCount = 0;
+      segments.forEach((seg) => {
+        if (seg.val <= 0) return;
+        const sh = (seg.val / totalVal) * totalInnerH;
+        curY -= sh;
+        ctx.fillStyle = seg.color;
+        ctx.fillRect(innerX, curY, innerW, sh + 0.5);
+        if (drawnCount > 0) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+          ctx.fillRect(innerX, curY + sh - 0.5, innerW, 1);
+        }
+        drawnCount++;
+        segBoxes.push({ y: curY, h: sh, seg });
+      });
+      // Soft cylindrical sheen
+      const sheen = ctx.createLinearGradient(innerX, topY, innerX + innerW, topY);
+      sheen.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+      sheen.addColorStop(0.32, "rgba(255, 255, 255, 0.06)");
+      sheen.addColorStop(0.7, "rgba(0, 0, 0, 0)");
+      sheen.addColorStop(1, "rgba(0, 0, 0, 0.12)");
+      ctx.fillStyle = sheen;
+      ctx.fillRect(innerX, topY, innerW, totalInnerH);
+      ctx.restore();
+
+      // 3) Segment labels
+      segBoxes.forEach(({ y, h, seg }) => {
+        if (seg.hideLabel) return;
+        if (seg.forceLabel || h >= 16) {
+          ctx.fillStyle = seg.fg || "#FFFFFF";
+          const fs = h >= 22 ? 11.5 : (h >= 13 ? 10 : 9.5);
+          ctx.font = `700 ${fs}px ${V4_FONT}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(seg.label != null ? seg.label : fmtNum(seg.val, 0), x + w / 2, y + h / 2);
+        }
+      });
+
+      return trackY;
+    }
+
+    function drawLegend(ctx, items, cx, y) {
+      ctx.font = "11.5px Tahoma, sans-serif";
+      const gap = 14;
+      let totalW = 0;
+      const widths = items.map((it) => {
+        const tw = ctx.measureText(it.label).width;
+        const w = (it.type === "line" || it.type === "dash" ? 20 : 11) + 5 + tw;
+        totalW += w;
+        return w;
+      });
+      totalW += gap * (items.length - 1);
+      let x = cx - totalW / 2;
+      items.forEach((it, idx) => {
+        if (it.type === "line") {
+          ctx.strokeStyle = it.color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 16, y);
+          ctx.stroke();
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.arc(x + 8, y, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "left";
+          ctx.fillText(it.label, x + 21, y);
+        } else if (it.type === "dash") {
+          ctx.save();
+          ctx.strokeStyle = it.color;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 18, y);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "left";
+          ctx.fillText(it.label, x + 23, y);
+        } else {
+          ctx.fillStyle = it.color;
+          ctx.fillRect(x, y - 5, 10, 10);
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "left";
+          ctx.fillText(it.label, x + 15, y);
+        }
+        x += widths[idx] + gap;
+      });
+    }
+
+    function drawGridAndYAxis(ctx, area, yMin, yMax, steps, fmtFn, rightAxis = null) {
+      ctx.strokeStyle = "#E5E7EB";
+      ctx.lineWidth = 1;
+      ctx.font = "11px Tahoma, sans-serif";
+      for (let i = 0; i <= steps; i++) {
+        const ratio = i / steps;
+        const y = area.y + area.h - ratio * area.h;
+        const val = yMin + ratio * (yMax - yMin);
+        ctx.beginPath();
+        ctx.moveTo(area.x, y);
+        ctx.lineTo(area.x + area.w, y);
+        ctx.stroke();
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "right";
+        ctx.fillText(fmtFn(val), area.x - 7, y);
+        if (rightAxis) {
+          const rVal = rightAxis.min + ratio * (rightAxis.max - rightAxis.min);
+          ctx.textAlign = "left";
+          ctx.fillText(rightAxis.fmt(rVal), area.x + area.w + 7, y);
+        }
+      }
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.beginPath();
+      ctx.moveTo(area.x, area.y + area.h);
+      ctx.lineTo(area.x + area.w, area.y + area.h);
+      ctx.stroke();
+    }
+
+    // =========================================================================
+    // 7. Report 1: ประสิทธิภาพการผลิต Step-1 (บางคล้า) — Dispatch v4 Style
+    // =========================================================================
+    function renderStep1() {
+      const days = getActiveDays((d) => (d.step1.white.qty + d.step1.black.qty + d.step1.p.qty) > 0);
+      const cutoffDay = Number($("selCutoffDay").value) || (days[days.length - 1] || 1);
+      const cap = Math.max(100, Number($("inpStep1Cap").value) || 2800);
+      const targetYield = (Number($("inpStep1Target").value) || 93.0) / 100;
+      renderStep1PartsEditor(cutoffDay);
+
+      const W = 1220, H = 1320;
+      const ctx = initCanvas("canvasStep1", W, H);
+      const outerPad = 16, innerPad = 24;
+      v4DrawCardShell(ctx, W, H, outerPad);
+
+      const cx = outerPad + innerPad;
+      const cy = outerPad + innerPad;
+      const cw = W - (outerPad + innerPad) * 2;
+
+      // 1) Executive Header
+      const titleText = `ประสิทธิภาพการผลิต Step-1 ประจำวันที่ ${cutoffDay}/${state.data.monthNum}/${state.data.yearBE} (บางคล้า)`;
+      const badge = `ข้อมูล ณ วันที่ ${cutoffDay} ${THAI_MONTH_SHORT[state.data.monthNum] || ""} ${state.data.yearBE}`;
+      v4DrawHeader(
+        ctx, cx, cy, cw,
+        titleText,
+        `สรุปปริมาณหมูเป็นเข้าเชือด, ผลได้แยกชิ้นส่วน, % Yield และ %Utilize เทียบ CAP ${fmtNum(cap, 0)} ตัว/วัน`,
+        badge, V4_THEME.primary
+      );
+
+      // 2) 3 Executive KPI Cards (Card 1: หมูเป็น, Card 2: ซีก/หัว/เครื่องใน/อื่นๆ, Card 3: Yield)
+      const cd = state.data.days[cutoffDay]?.step1 || createEmptyDay(cutoffDay).step1;
+      const cdParts = getStep1Parts(cutoffDay);
+      const totQty = cd.white.qty + cd.black.qty + cd.p.qty;
+      const totInW = cd.white.inW + cd.black.inW + cd.p.inW;
+      const avgW = totQty > 0 ? (totInW * 1000) / totQty : 0;
+      const totOutW = cdParts.carcass + cdParts.head + cdParts.offal + cdParts.other;
+      const totYield = totInW > 0 ? totOutW / totInW : 0;
+
+      const kpiY = cy + 68;
+      const kpiH = 96;
+      const kGap = 12;
+      const k1W = Math.round((cw - kGap * 2) * 0.34);
+      const k2W = Math.round((cw - kGap * 2) * 0.48);
+      const k3W = cw - kGap * 2 - k1W - k2W;
+
+      const drawKpiBox = (x, y, w, h, bg, border, accent) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        drawRoundRect(ctx, x, y, w, h, 11, bg, null);
+        ctx.restore();
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, x, y, w, h, 11, null, border);
+        drawRoundRect(ctx, x + 1, y + 10, 4, h - 20, 2, accent, null);
+      };
+
+      // Card 1: หมูเป็น (นน.ตัน | ตัว | นน.เฉลี่ย/ตัว)
+      drawKpiBox(cx, kpiY, k1W, kpiH, V4_THEME.primarySoft, V4_THEME.primaryBorder, V4_THEME.primary);
+      ctx.fillStyle = V4_THEME.primary;
+      ctx.font = `700 12px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText(`หมูเป็นเข้าเชือด (วันที่ ${cutoffDay})`, cx + 15, kpiY + 18);
+      const c1Items = [
+        { lbl: "นน.ตัน",       val: fmtNum(totInW, 1), sub: "ตัน" },
+        { lbl: "จำนวน (ตัว)",  val: fmtNum(totQty, 0), sub: "ตัว" },
+        { lbl: "นน.เฉลี่ย/ตัว", val: fmtNum(avgW, 1),   sub: "กก./ตัว" },
+      ];
+      const c1Slot = (k1W - 22) / 3;
+      c1Items.forEach((it, idx) => {
+        const ix = cx + 14 + idx * c1Slot;
+        if (idx > 0) {
+          ctx.strokeStyle = "rgba(14, 107, 71, 0.16)";
+          ctx.beginPath(); ctx.moveTo(ix - 4, kpiY + 32); ctx.lineTo(ix - 4, kpiY + kpiH - 12); ctx.stroke();
+        }
+        ctx.fillStyle = V4_THEME.inkMuted; ctx.font = `600 11px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(it.lbl, ix + c1Slot / 2 - 2, kpiY + 40);
+        ctx.fillStyle = V4_THEME.primary; ctx.font = `700 19px ${V4_FONT}`;
+        ctx.fillText(it.val, ix + c1Slot / 2 - 2, kpiY + 64);
+        ctx.fillStyle = V4_THEME.inkMuted; ctx.font = `500 10.5px ${V4_FONT}`;
+        ctx.fillText(it.sub, ix + c1Slot / 2 - 2, kpiY + 83);
+      });
+
+      // Card 2: ผลได้แยกชิ้นส่วน (ซีก | หัว | เครื่องใน | อื่นๆ)
+      const k2X = cx + k1W + kGap;
+      drawKpiBox(k2X, kpiY, k2W, kpiH, "#FFFFFF", "#D8E2F0", V4_THEME.blueDark);
+      ctx.fillStyle = V4_THEME.blueDark;
+      ctx.font = `700 12px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText("ผลได้แยกชิ้นส่วน (นน.ตัน · % Yield)", k2X + 15, kpiY + 18);
+      const c2Items = [
+        { lbl: "ซีก",       w: cdParts.carcass },
+        { lbl: "หัว",       w: cdParts.head },
+        { lbl: "เครื่องใน", w: cdParts.offal },
+        { lbl: "อื่นๆ",     w: cdParts.other },
+      ];
+      const c2Slot = (k2W - 22) / 4;
+      c2Items.forEach((it, idx) => {
+        const ix = k2X + 14 + idx * c2Slot;
+        if (idx > 0) {
+          ctx.strokeStyle = "#E6ECF4";
+          ctx.beginPath(); ctx.moveTo(ix - 3, kpiY + 32); ctx.lineTo(ix - 3, kpiY + kpiH - 12); ctx.stroke();
+        }
+        const pct = totInW > 0 ? fmtPct(it.w / totInW, 1) : "-";
+        ctx.fillStyle = V4_THEME.inkMuted; ctx.font = `700 11.5px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(it.lbl, ix + c2Slot / 2 - 2, kpiY + 40);
+        ctx.fillStyle = V4_THEME.ink; ctx.font = `700 18px ${V4_FONT}`;
+        ctx.fillText(fmtNum(it.w, 1), ix + c2Slot / 2 - 2, kpiY + 63);
+        ctx.fillStyle = V4_THEME.blueDark; ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.fillText(pct, ix + c2Slot / 2 - 2, kpiY + 83);
+      });
+
+      // Card 3: Yield Step-1 รวม
+      const k3X = k2X + k2W + kGap;
+      const meetTarget = totYield >= targetYield;
+      drawKpiBox(
+        k3X, kpiY, k3W, kpiH,
+        meetTarget ? "#F0FDF4" : "#FFFBEB",
+        meetTarget ? "#BBF7D0" : "#FDE68A",
+        meetTarget ? V4_THEME.primary : V4_THEME.amber
+      );
+      ctx.fillStyle = V4_THEME.inkMuted;
+      ctx.font = `700 12px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText("Yield Step-1 รวม", k3X + 15, kpiY + 18);
+      ctx.fillStyle = meetTarget ? V4_THEME.primary : V4_THEME.amberDark;
+      ctx.font = `700 28px ${V4_FONT}`;
+      ctx.fillText(fmtPct(totYield, 2), k3X + 15, kpiY + 54);
+      ctx.fillStyle = V4_THEME.inkMuted;
+      ctx.font = `600 11px ${V4_FONT}`;
+      ctx.fillText(`ผลได้ ${fmtNum(totOutW, 1)} ตัน · เป้า ${fmtPct(targetYield, 1)}`, k3X + 15, kpiY + 82);
+
+      if (!days.length) {
+        $("metaStep1").textContent = "ไม่มีข้อมูล Step-1 ในช่วงวันที่ที่เลือก";
+        return;
+      }
+
+      // Helper for day metrics
+      const dayStats = days.map((d) => {
+        const s = state.data.days[d].step1;
+        const p = getStep1Parts(d);
+        const qty = s.white.qty + s.black.qty + s.p.qty;
+        const inW = s.white.inW + s.black.inW + s.p.inW;
+        const outW = p.carcass + p.head + p.offal + p.other;
+        return {
+          day: d,
+          wQty: s.white.qty, bQty: s.black.qty, pQty: s.p.qty,
+          qty, inW, outW,
+          avgW: qty > 0 ? (inW * 1000) / qty : 0,
+          yieldTot: inW > 0 ? outW / inW : 0,
+          util: qty / cap,
+          wYield: s.white.inW > 0 ? s.white.outW / s.white.inW : 0,
+          bYield: s.black.inW > 0 ? s.black.outW / s.black.inW : 0,
+          pYield: s.p.inW > 0 ? s.p.outW / s.p.inW : 0,
+          wAvg: s.white.qty > 0 ? (s.white.inW * 1000) / s.white.qty : 0,
+          bAvg: s.black.qty > 0 ? (s.black.inW * 1000) / s.black.qty : 0,
+          pAvg: s.p.qty > 0 ? (s.p.inW * 1000) / s.p.qty : 0,
+        };
+      });
+
+      const drawPanel = (px, py, pw, ph, title) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 2;
+        drawRoundRect(ctx, px, py, pw, ph, 12, "#FFFFFF", null);
+        ctx.restore();
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, px, py, pw, ph, 12, null, V4_THEME.border);
+        ctx.fillStyle = V4_THEME.ink;
+        ctx.font = `700 14px ${V4_FONT}`;
+        ctx.textAlign = "left";
+        ctx.fillText(title, px + 18, py + 22);
+      };
+
+      const drawSoftGrid = (area, steps, fmtLeft) => {
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const y = area.y + area.h - ratio * area.h;
+          ctx.save();
+          ctx.strokeStyle = i === 0 ? "#CBD5E1" : "#E7EEEA";
+          ctx.lineWidth = i === 0 ? 1.2 : 1;
+          if (i > 0) ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(area.x, y); ctx.lineTo(area.x + area.w, y); ctx.stroke();
+          ctx.restore();
+          ctx.font = `600 11px ${V4_FONT}`;
+          ctx.fillStyle = V4_THEME.inkMuted;
+          ctx.textAlign = "right";
+          ctx.fillText(fmtLeft(ratio), area.x - 8, y);
+        }
+      };
+
+      const colGap = 14;
+      const halfW = (cw - colGap) / 2;
+      const row1Y = kpiY + kpiH + 14;
+      const row1H = 335;
+
+      // --- CHART 1 (Top Left): ปริมาณหมูเข้า(ตัว) เทียบ นน.เฉลี่ย/ตัว ---
+      drawPanel(cx, row1Y, halfW, row1H, "ปริมาณหมูเข้า (ตัว) เทียบ นน.เฉลี่ย/ตัว");
+      const a1 = { x: cx + 52, y: row1Y + 46, w: halfW - 70, h: 224 };
+      const maxQ1 = Math.max(3000, Math.ceil(Math.max(...dayStats.map((x) => x.qty)) / 500) * 500 + 300);
+      drawSoftGrid(a1, 5, (r) => fmtNum(r * maxQ1, 0));
+      const slot1 = a1.w / dayStats.length;
+      const bw1 = Math.min(48, slot1 * 0.6);
+      dayStats.forEach((st, i) => {
+        const bx = a1.x + slot1 * i + (slot1 - bw1) / 2;
+        const topY = v4DrawFramedStackedBar(ctx, bx, a1.y + a1.h, bw1, a1.h, maxQ1, [
+          { val: st.wQty, color: "#BFE8B4", fg: "#1E293B", forceLabel: true },
+          { val: st.bQty, color: "#B8BFC7", fg: "#1E293B", forceLabel: true },
+          { val: st.pQty, color: "#EBDCA4", fg: "#1E293B", forceLabel: true },
+        ]);
+        v4DrawPill(ctx, bx + bw1 / 2, topY - 14, fmtNum(st.avgW, 1), "#F1F5F9", "#0F172A", 10.5, "#CBD5E1");
+        ctx.fillStyle = V4_THEME.inkSub; ctx.font = `700 11px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(String(st.day), bx + bw1 / 2, a1.y + a1.h + 16);
+      });
+      drawLegend(ctx, [
+        { label: "หมูขาว", color: "#BFE8B4" },
+        { label: "หมูดำ", color: "#B8BFC7" },
+        { label: "หมู P", color: "#EBDCA4" },
+      ], cx + halfW / 2, row1Y + row1H - 16);
+
+      // --- CHART 2 (Top Right): Yield Step-1 ---
+      const rx = cx + halfW + colGap;
+      drawPanel(rx, row1Y, halfW, row1H, "Yield Step-1 (%)");
+      const a2 = { x: rx + 54, y: row1Y + 46, w: halfW - 54 - 72, h: 224 };
+      const yMin2 = 0.88, yMax2 = 0.96;
+      drawSoftGrid(a2, 4, (r) => fmtPct(yMin2 + r * (yMax2 - yMin2), 1));
+      const slot2 = a2.w / dayStats.length;
+      const bw2 = Math.min(46, slot2 * 0.56);
+      dayStats.forEach((st, i) => {
+        const bx = a2.x + slot2 * i + (slot2 - bw2) / 2;
+        const clamped = Math.max(0, Math.min(yMax2 - yMin2, st.yieldTot - yMin2));
+        const topY = v4DrawFramedStackedBar(ctx, bx, a2.y + a2.h, bw2, a2.h, yMax2 - yMin2, [
+          { val: clamped, color: "#5B9BD5", fg: "#FFFFFF", hideLabel: true },
+        ]);
+        ctx.fillStyle = V4_THEME.ink; ctx.font = `700 11px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(fmtPct(st.yieldTot, 2), bx + bw2 / 2, topY - 11);
+        ctx.fillStyle = V4_THEME.inkSub; ctx.font = `700 11px ${V4_FONT}`;
+        ctx.fillText(String(st.day), bx + bw2 / 2, a2.y + a2.h + 16);
+      });
+      const ty2 = a2.y + a2.h - ((Math.max(yMin2, Math.min(yMax2, targetYield)) - yMin2) / (yMax2 - yMin2)) * a2.h;
+      v4DrawAvgDashedLine(ctx, a2.x, a2.w, ty2, fmtPct(targetYield, 1), "right", {
+        lineColor: "rgba(220, 38, 38, 0.72)",
+        tagBg: "rgba(254, 242, 242, 0.92)",
+        tagBorder: "rgba(220, 38, 38, 0.55)",
+        tagText: "#B91C1C",
+      });
+      drawLegend(ctx, [
+        { label: "Yield Step-1", color: "#5B9BD5" },
+        { label: `Target (${fmtPct(targetYield, 1)})`, color: "#DC2626", type: "dash" },
+      ], rx + halfW / 2, row1Y + row1H - 16);
+
+      // --- ROW 2 ---
+      const row2Y = row1Y + row1H + 14;
+      const row2H = 345;
+
+      // --- CHART 3 (Mid Left): ปริมาณการรับเข้าหมูเป็นเทียบ CAP ---
+      drawPanel(cx, row2Y, halfW, row2H, `ปริมาณการรับเข้าหมูเป็นเทียบ CAP (${fmtNum(cap, 0)} ตัว/วัน)`);
+      const a3 = { x: cx + 52, y: row2Y + 48, w: halfW - 70, h: 232 };
+      const maxQ3 = Math.max(cap + 500, Math.ceil(Math.max(...dayStats.map((x) => x.qty)) / 500) * 500 + 400);
+      drawSoftGrid(a3, 5, (r) => fmtNum(r * maxQ3, 0));
+      const slot3 = a3.w / dayStats.length;
+      const bw3 = Math.min(48, slot3 * 0.6);
+      const utilPts = [];
+      dayStats.forEach((st, i) => {
+        const bx = a3.x + slot3 * i + (slot3 - bw3) / 2;
+        const topY = v4DrawFramedStackedBar(ctx, bx, a3.y + a3.h, bw3, a3.h, maxQ3, [
+          { val: st.wQty, color: "#BFE8B4", fg: "#1E293B", forceLabel: true },
+          { val: st.bQty, color: "#B8BFC7", fg: "#1E293B", forceLabel: true },
+          { val: st.pQty, color: "#EBDCA4", fg: "#1E293B", forceLabel: true },
+        ]);
+        utilPts.push({ x: bx + bw3 / 2, y: topY - 17, label: fmtPct(st.util, 1) });
+        ctx.fillStyle = V4_THEME.inkSub; ctx.font = `700 11px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(String(st.day), bx + bw3 / 2, a3.y + a3.h + 16);
+      });
+      ctx.save();
+      ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+      utilPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+      ctx.stroke();
+      ctx.restore();
+      utilPts.forEach((pt) => {
+        v4DrawPill(ctx, pt.x, pt.y, pt.label, "#13294B", "#FFFFFF", 10.5);
+      });
+      drawLegend(ctx, [
+        { label: "หมูขาว", color: "#BFE8B4" },
+        { label: "หมูดำ", color: "#B8BFC7" },
+        { label: "หมู P", color: "#EBDCA4" },
+        { label: "%Utilize", color: "#13294B", type: "line" },
+      ], cx + halfW / 2, row2Y + row2H - 16);
+
+      // --- CHART 4 (Mid Right): Yield Step-1 แยกตามสายพันธุ์ ---
+      drawPanel(rx, row2Y, halfW, row2H, "Yield Step-1 แยกตามสายพันธุ์");
+      const a4 = { x: rx + 26, y: row2Y + 48, w: halfW - 52, h: 232 };
+      const slot4 = a4.w / dayStats.length;
+      const bw4 = Math.min(54, slot4 * 0.62);
+      dayStats.forEach((st, i) => {
+        const bx = a4.x + slot4 * i + (slot4 - bw4) / 2;
+        v4DrawFramedStackedBar(ctx, bx, a4.y + a4.h, bw4, a4.h, 3, [
+          { val: 1, color: "#BFE8B4", fg: "#0F172A", label: st.wYield > 0 ? fmtPct(st.wYield, 1) : "-", forceLabel: true },
+          { val: 1, color: "#B8BFC7", fg: "#0F172A", label: st.bYield > 0 ? fmtPct(st.bYield, 1) : "-", forceLabel: true },
+          { val: 1, color: "#F6E7B4", fg: "#0F172A", label: st.pYield > 0 ? fmtPct(st.pYield, 1) : "-", forceLabel: true },
+        ]);
+        ctx.fillStyle = V4_THEME.inkSub; ctx.font = `700 11px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(String(st.day), bx + bw4 / 2, a4.y + a4.h + 16);
+      });
+      drawLegend(ctx, [
+        { label: "หมูขาว", color: "#BFE8B4" },
+        { label: "หมูดำ", color: "#B8BFC7" },
+        { label: "หมู P", color: "#F6E7B4" },
+      ], rx + halfW / 2, row2Y + row2H - 16);
+
+      // --- CHART 5 (Bottom Full Width): น้ำหนักสุกรเข้าเชือดเฉลี่ย/ตัว แยกตามสายพันธุ์ ---
+      const row3Y = row2Y + row2H + 14;
+      const row3H = H - outerPad - innerPad - row3Y;
+      drawPanel(cx, row3Y, cw, row3H, "น้ำหนักสุกรเข้าเชือดเฉลี่ย/ตัว แยกตามสายพันธุ์ (กก./ตัว)");
+      const a5 = { x: cx + 48, y: row3Y + 46, w: cw - 96, h: row3H - 102 };
+      const slot5 = a5.w / dayStats.length;
+      const bw5 = Math.min(78, slot5 * 0.52);
+      const maxSumAvg = Math.max(380, ...dayStats.map((st) => st.wAvg + st.bAvg + st.pAvg)) * 1.06;
+      dayStats.forEach((st, i) => {
+        const bx = a5.x + slot5 * i + (slot5 - bw5) / 2;
+        v4DrawFramedStackedBar(ctx, bx, a5.y + a5.h, bw5, a5.h, maxSumAvg, [
+          { val: st.wAvg, color: "#8AD14A", fg: "#0F172A", label: fmtNum(st.wAvg, 1), forceLabel: true },
+          { val: st.bAvg, color: "#CFD5DC", fg: "#0F172A", label: fmtNum(st.bAvg, 1), forceLabel: true },
+          { val: st.pAvg, color: "#FBCFE8", fg: "#0F172A", label: fmtNum(st.pAvg, 1), forceLabel: true },
+        ]);
+        ctx.fillStyle = V4_THEME.inkSub; ctx.font = `700 11.5px ${V4_FONT}`; ctx.textAlign = "center";
+        ctx.fillText(`วันที่ ${st.day}`, bx + bw5 / 2, a5.y + a5.h + 17);
+      });
+      drawLegend(ctx, [
+        { label: "หมูขาว", color: "#8AD14A" },
+        { label: "หมูดำ", color: "#CFD5DC" },
+        { label: "หมู P", color: "#FBCFE8" },
+      ], cx + cw / 2, row3Y + row3H - 16);
+
+      $("metaStep1").textContent = `วันที่ ${days[0]}–${days[days.length - 1]} ${THAI_MONTH_FULL[state.data.monthNum]} ${state.data.yearBE} · สรุป KPI วันที่ ${cutoffDay} (${fmtNum(totQty)} ตัว / Yield ${fmtPct(totYield, 2)})`;
+    }
+
+    // =========================================================================
+    // 8. Report 2: ประสิทธิภาพการผลิต Step-2 (บางคล้า) — Dispatch v4 Style
+    // =========================================================================
+    function renderStep2() {
+      const cutDays = getActiveDays((d) => d.step2.cutCount > 0 || d.step2.outW169 > 0);
+      const mktDays = getActiveDays((d) => d.step2.marketCarcass > 0);
+
+      const W = 1220, H = 910;
+      const ctx = initCanvas("canvasStep2", W, H);
+      const outerPad = 16, innerPad = 24;
+      v4DrawCardShell(ctx, W, H, outerPad);
+
+      const cx = outerPad + innerPad;
+      const cy = outerPad + innerPad;
+      const cw = W - (outerPad + innerPad) * 2;
+
+      const latestDay = Math.max(cutDays[cutDays.length - 1] || 0, mktDays[mktDays.length - 1] || 0);
+      if (!latestDay) {
+        v4DrawHeader(ctx, cx, cy, cw, "ประสิทธิภาพการผลิต Step-2 (บางคล้า)", "ตัดแต่งผลิต · น้ำหนักผลได้ & % Yield · หมูซีกขายตลาด", "ไม่มีข้อมูล", V4_THEME.primary);
+        $("metaStep2").textContent = "ไม่มีข้อมูล Step-2 ในช่วงวันที่ที่เลือก";
+        return;
+      }
+
+      // Compute daily averages
+      const sumCut = cutDays.reduce((s, d) => s + state.data.days[d].step2.cutCount, 0);
+      const avgCut = cutDays.length ? sumCut / cutDays.length : 0;
+      const lastCutDay = cutDays[cutDays.length - 1];
+      const lastCutVal = lastCutDay ? state.data.days[lastCutDay].step2.cutCount : 0;
+
+      const sumIn225 = cutDays.reduce((s, d) => s + state.data.days[d].step2.inW225, 0);
+      const sumOut169 = cutDays.reduce((s, d) => s + state.data.days[d].step2.outW169, 0);
+      const avgOut169 = cutDays.length ? sumOut169 / cutDays.length : 0;
+      const avgYield2 = sumIn225 > 0 ? sumOut169 / sumIn225 : 0;
+      const lastS2 = lastCutDay ? state.data.days[lastCutDay].step2 : { inW225: 0, outW169: 0 };
+      const lastYield2 = lastS2.inW225 > 0 ? lastS2.outW169 / lastS2.inW225 : 0;
+
+      const sumMkt = mktDays.reduce((s, d) => s + state.data.days[d].step2.marketCarcass, 0);
+      const avgMkt = mktDays.length ? sumMkt / mktDays.length : 0;
+      const lastMktDay = mktDays[mktDays.length - 1];
+      const lastMktVal = lastMktDay ? state.data.days[lastMktDay].step2.marketCarcass : 0;
+
+      // 1) Executive Header
+      const badge = `ข้อมูลถึงวันที่ ${latestDay} ${THAI_MONTH_SHORT[state.data.monthNum] || ""} ${state.data.yearBE}`;
+      v4DrawHeader(
+        ctx, cx, cy, cw,
+        "ประสิทธิภาพการผลิต Step-2 (บางคล้า)",
+        "สรุปปริมาณตัดแต่งผลิต, น้ำหนักผลได้พร้อม % Yield Step-2 และจำนวนหมูซีกขายตลาดประจำวัน",
+        badge, V4_THEME.primary
+      );
+
+      // 2) 3 KPI Cards (Daily Averages)
+      const kpiY = cy + 68;
+      const kpiH = 82;
+      v4DrawKpiStrip(ctx, cx, kpiY, cw, kpiH, [
+        {
+          label: `ตัดแต่งผลิตเฉลี่ย / วัน (${cutDays.length} วัน)`,
+          value: `${fmtNum(avgCut, 0)} ตัว/วัน`,
+          sub: `วันล่าสุด (วันที่ ${lastCutDay || "-"}): ${fmtNum(lastCutVal, 0)} ตัว`,
+          accent: V4_THEME.primary,
+          valueColor: V4_THEME.primary,
+          bg: V4_THEME.primarySoft,
+          border: V4_THEME.primaryBorder,
+        },
+        {
+          label: `ผลได้เฉลี่ย & % Yield (${cutDays.length} วัน)`,
+          value: `${fmtNum(avgOut169, 1)} ตัน · ${fmtPct(avgYield2, 1)}`,
+          sub: `วันล่าสุด (วันที่ ${lastCutDay || "-"}): ${fmtNum(lastS2.outW169, 1)} ตัน (${fmtPct(lastYield2, 1)})`,
+          accent: V4_THEME.blueDark,
+          valueColor: V4_THEME.blueDark,
+        },
+        {
+          label: `หมูซีกขายตลาดเฉลี่ย / วัน (${mktDays.length} วัน)`,
+          value: `${fmtNum(avgMkt, 0)} ตัว/วัน`,
+          sub: `วันล่าสุด (วันที่ ${lastMktDay || "-"}): ${fmtNum(lastMktVal, 0)} ตัว`,
+          accent: V4_THEME.amber,
+          valueColor: V4_THEME.amberDark,
+        },
+      ]);
+
+      const drawPanel = (px, py, pw, ph, title) => {
+        ctx.save();
+        ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 2;
+        drawRoundRect(ctx, px, py, pw, ph, 12, "#FFFFFF", null);
+        ctx.restore();
+        ctx.lineWidth = 1;
+        drawRoundRect(ctx, px, py, pw, ph, 12, null, V4_THEME.border);
+        ctx.fillStyle = V4_THEME.ink;
+        ctx.font = `700 14px ${V4_FONT}`;
+        ctx.textAlign = "left";
+        ctx.fillText(title, px + 18, py + 22);
+      };
+
+      const drawSoftGrid = (area, steps, fmtLeft, rightCfg = null) => {
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const y = area.y + area.h - ratio * area.h;
+          ctx.save();
+          ctx.strokeStyle = i === 0 ? "#CBD5E1" : "#E7EEEA";
+          ctx.lineWidth = i === 0 ? 1.2 : 1;
+          if (i > 0) ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(area.x, y); ctx.lineTo(area.x + area.w, y); ctx.stroke();
+          ctx.restore();
+
+          ctx.font = `600 11px ${V4_FONT}`;
+          ctx.fillStyle = V4_THEME.inkMuted;
+          ctx.textAlign = "right";
+          ctx.fillText(fmtLeft(ratio), area.x - 8, y);
+          if (rightCfg) {
+            ctx.textAlign = "left";
+            ctx.fillText(rightCfg.fmt(ratio), area.x + area.w + 8, y);
+          }
+        }
+      };
+
+      const row1Y = kpiY + kpiH + 14;
+      const row1H = 335;
+      const colGap = 14;
+      const halfCardW = (cw - colGap) / 2;
+
+      // --- 3a) TOP LEFT: ปริมาณตัดแต่งผลิต (ตัว) ---
+      drawPanel(cx, row1Y, halfCardW, row1H, "ปริมาณตัดแต่งผลิต (ตัว)");
+      const a1 = { x: cx + 52, y: row1Y + 46, w: halfCardW - 52 - 72, h: 224 };
+      const maxC = Math.max(700, Math.ceil(Math.max(0, ...cutDays.map((d) => state.data.days[d].step2.cutCount)) / 100) * 100 + 100);
+      drawSoftGrid(a1, 5, (r) => fmtNum(r * maxC, 0));
+      if (cutDays.length) {
+        const slot = a1.w / cutDays.length;
+        const bw = Math.min(44, slot * 0.56);
+        cutDays.forEach((d, i) => {
+          const val = state.data.days[d].step2.cutCount;
+          const bx = a1.x + slot * i + (slot - bw) / 2;
+          const topBarY = v4DrawFramedStackedBar(ctx, bx, a1.y + a1.h, bw, a1.h, maxC, [
+            { val, color: "#EAB308", fg: "#1E293B", hideLabel: true },
+          ]);
+          ctx.fillStyle = V4_THEME.ink;
+          ctx.font = `700 11.5px ${V4_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(fmtNum(val, 0), bx + bw / 2, topBarY - 11);
+          ctx.fillStyle = V4_THEME.inkSub;
+          ctx.font = `700 11px ${V4_FONT}`;
+          ctx.fillText(String(d), bx + bw / 2, a1.y + a1.h + 16);
+        });
+        const avgY1 = a1.y + a1.h - (avgCut / maxC) * a1.h;
+        v4DrawAvgDashedLine(ctx, a1.x, a1.w, avgY1, fmtNum(avgCut, 0), "right");
+      }
+      drawLegend(ctx, [
+        { label: "ตัดแต่งผลิต (ตัว)", color: "#EAB308" },
+        { label: `เฉลี่ย (${fmtNum(avgCut, 0)} ตัว)`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
+      ], cx + halfCardW / 2, row1Y + row1H - 16);
+
+      // --- 3b) TOP RIGHT: น้ำหนักผลได้ (ตัน) พร้อม % Yield Step-2 ---
+      const rx = cx + halfCardW + colGap;
+      drawPanel(rx, row1Y, halfCardW, row1H, "น้ำหนักผลได้ (ตัน) พร้อม % Yield Step-2");
+      const a2 = { x: rx + 46, y: row1Y + 46, w: halfCardW - 46 - 52, h: 224 };
+      const maxW = Math.max(70, Math.ceil(Math.max(0, ...cutDays.map((d) => state.data.days[d].step2.outW169)) / 10) * 10 + 20);
+      const yMinR = 0.60, yMaxR = 1.05;
+      drawSoftGrid(a2, 4, (r) => fmtNum(r * maxW, 0), { fmt: (r) => fmtPct(yMinR + r * (yMaxR - yMinR), 0) });
+      if (cutDays.length) {
+        const slot = a2.w / cutDays.length;
+        const bw = Math.min(42, slot * 0.54);
+        const pts = [];
+        cutDays.forEach((d, i) => {
+          const s2 = state.data.days[d].step2;
+          const yld = s2.inW225 > 0 ? s2.outW169 / s2.inW225 : 0;
+          const bx = a2.x + slot * i + (slot - bw) / 2;
+          v4DrawFramedStackedBar(ctx, bx, a2.y + a2.h, bw, a2.h, maxW, [
+            { val: s2.outW169, color: "#6BBF8A", fg: "#0F291E", label: fmtNum(s2.outW169, 0) },
+          ]);
+          ctx.fillStyle = V4_THEME.inkSub;
+          ctx.font = `700 11px ${V4_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(String(d), bx + bw / 2, a2.y + a2.h + 16);
+
+          const ly = a2.y + a2.h - ((Math.max(yMinR, Math.min(yMaxR, yld)) - yMinR) / (yMaxR - yMinR)) * a2.h;
+          pts.push({ x: bx + bw / 2, y: ly, label: fmtPct(yld, 1) });
+        });
+        ctx.save();
+        ctx.strokeStyle = "#EA580C";
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+        ctx.restore();
+        pts.forEach((p) => {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#EA580C";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.stroke();
+          v4DrawPill(ctx, p.x, p.y - 17, p.label, "#FFF7ED", "#C2410C", 10.5, "#FDBA74");
+        });
+      }
+      drawLegend(ctx, [
+        { label: "ผลได้ (ตัน)", color: "#6BBF8A" },
+        { label: "% Yield Step-2", color: "#EA580C", type: "line" },
+      ], rx + halfCardW / 2, row1Y + row1H - 16);
+
+      // --- 3c) BOTTOM FULL WIDTH: จำนวนหมูซีก (ตัว) ขายตลาด ---
+      const row2Y = row1Y + row1H + 14;
+      const row2H = H - outerPad - innerPad - row2Y;
+      drawPanel(cx, row2Y, cw, row2H, "จำนวนหมูซีก (ตัว) ขายตลาด");
+      const a3 = { x: cx + 62, y: row2Y + 46, w: cw - 62 - 84, h: row2H - 100 };
+      const maxM = Math.max(600, Math.ceil(Math.max(0, ...mktDays.map((d) => state.data.days[d].step2.marketCarcass)) / 100) * 100 + 100);
+      drawSoftGrid(a3, 4, (r) => fmtNum(r * maxM, 0));
+      if (mktDays.length) {
+        const slot = a3.w / mktDays.length;
+        const bw = Math.min(72, slot * 0.5);
+        mktDays.forEach((d, i) => {
+          const val = state.data.days[d].step2.marketCarcass;
+          const bx = a3.x + slot * i + (slot - bw) / 2;
+          const topBarY = v4DrawFramedStackedBar(ctx, bx, a3.y + a3.h, bw, a3.h, maxM, [
+            { val, color: "#3B7DDD", fg: "#FFFFFF", hideLabel: true },
+          ]);
+          ctx.fillStyle = V4_THEME.ink;
+          ctx.font = `700 12px ${V4_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(fmtNum(val, 0), bx + bw / 2, topBarY - 12);
+          ctx.fillStyle = V4_THEME.inkSub;
+          ctx.font = `700 11.5px ${V4_FONT}`;
+          ctx.fillText(`วันที่ ${d}`, bx + bw / 2, a3.y + a3.h + 17);
+        });
+        const avgY3 = a3.y + a3.h - (avgMkt / maxM) * a3.h;
+        v4DrawAvgDashedLine(ctx, a3.x, a3.w, avgY3, fmtNum(avgMkt, 0), "right");
+      }
+      drawLegend(ctx, [
+        { label: "หมูซีกขายตลาด (ตัว)", color: "#3B7DDD" },
+        { label: `เฉลี่ย (${fmtNum(avgMkt, 0)} ตัว/วัน)`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
+      ], cx + cw / 2, row2Y + row2H - 16);
+
+      $("metaStep2").textContent = `ตัดแต่ง ${cutDays.length} วัน · ขายตลาด ${mktDays.length} วัน`;
+    }
+
+    // =========================================================================
+    // 9. Report 3: ประสิทธิภาพการผลิต Step-3 (บางคล้า) — Dispatch v4 Style
+    // =========================================================================
+    function renderStep3() {
+      const days = getActiveDays((d) => d.step3.totalIn > 0 || d.step3.totalOut > 0);
+      const W = 1220, H = 965;
+      const ctx = initCanvas("canvasStep3", W, H);
+      const outerPad = 16, innerPad = 24;
+      v4DrawCardShell(ctx, W, H, outerPad);
+
+      const cx = outerPad + innerPad;
+      const cy = outerPad + innerPad;
+      const cw = W - (outerPad + innerPad) * 2;
+
+      if (!days.length) {
+        v4DrawHeader(ctx, cx, cy, cw, "ประสิทธิภาพการผลิต Step-3 (บางคล้า)", "9 สถานีตัดแต่งพิเศษ · หน่วย: ตัน", "ไม่มีข้อมูล", V4_THEME.blueDark);
+        $("metaStep3").textContent = "ไม่มีข้อมูล Step-3 ในช่วงวันที่ที่เลือก";
+        return;
+      }
+
+      // Compute summary metrics
+      let sumIn = 0, sumOut = 0;
+      const stTotals = {};
+      STEP3_STATIONS.forEach((st) => { stTotals[st.code] = 0; });
+      days.forEach((d) => {
+        const s3 = state.data.days[d].step3;
+        sumIn += s3.totalIn;
+        sumOut += s3.totalOut;
+        STEP3_STATIONS.forEach((st) => {
+          stTotals[st.code] += (s3.stations[st.code]?.outW || 0);
+        });
+      });
+      const avgYield = sumIn > 0 ? sumOut / sumIn : 0;
+      const avgIn = sumIn / days.length;
+      const avgOut = sumOut / days.length;
+      const latestDay = days[days.length - 1];
+      const latestS3 = state.data.days[latestDay].step3;
+      const latestYield = latestS3.totalIn > 0 ? latestS3.totalOut / latestS3.totalIn : 0;
+
+      // 1) Executive Header
+      const badge = `ข้อมูลถึงวันที่ ${latestDay} ${THAI_MONTH_SHORT[state.data.monthNum] || ""} ${state.data.yearBE}`;
+      v4DrawHeader(
+        ctx, cx, cy, cw,
+        "ประสิทธิภาพการผลิต Step-3 (บางคล้า)",
+        "สรุปปริมาณเบิกผลิต (หักส่งคืน) เทียบผลได้ แยก 9 สถานีตัดแต่งพิเศษ พร้อม % Yield รายวัน · หน่วย: ตัน",
+        badge, V4_THEME.blueDark
+      );
+
+      // 2) 3 KPI Cards (Daily Averages)
+      const kpiY = cy + 68;
+      const kpiH = 82;
+      v4DrawKpiStrip(ctx, cx, kpiY, cw, kpiH, [
+        {
+          label: `เบิกสุทธิเฉลี่ย / วัน (${days.length} วัน)`,
+          value: `${fmtNum(avgIn, 2)} ตัน/วัน`,
+          sub: `วันล่าสุด (วันที่ ${latestDay}): ${fmtNum(latestS3.totalIn, 2)} ตัน`,
+          accent: V4_THEME.primary,
+          valueColor: V4_THEME.primary,
+          bg: V4_THEME.primarySoft,
+          border: V4_THEME.primaryBorder,
+        },
+        {
+          label: `ผลได้เฉลี่ย / วัน (${days.length} วัน)`,
+          value: `${fmtNum(avgOut, 2)} ตัน/วัน`,
+          sub: `วันล่าสุด (วันที่ ${latestDay}): ${fmtNum(latestS3.totalOut, 2)} ตัน`,
+          accent: V4_THEME.blueDark,
+          valueColor: V4_THEME.blueDark,
+        },
+        {
+          label: `% Yield เฉลี่ย (${days.length} วัน)`,
+          value: fmtPct(avgYield, 2),
+          sub: `วันล่าสุด (วันที่ ${latestDay}): ${fmtPct(latestYield, 2)}`,
+          accent: V4_THEME.amber,
+          valueColor: V4_THEME.amberDark,
+        },
+      ]);
+
+      // 3) 2 Side-by-Side Floating Table Cards (Left: Stations, Right: Daily Data — Dispatch v4 Style)
+      const tblY = kpiY + kpiH + 14;
+      const hdrH = 50;
+      const hdrBodyGap = 8;
+      const rowH = 26;
+      const footH = 34;
+      const colCodeW = 62;
+      const colNameW = 168;
+      const leftW = colCodeW + colNameW;
+      const cardGap = 12;
+      const rightX = cx + leftW + cardGap;
+      const rightW = cw - leftW - cardGap;
+      const dayColW = rightW / days.length;
+      const halfW = dayColW / 2;
+
+      const bodyY = tblY + hdrH + hdrBodyGap;
+      const bodyH = STEP3_STATIONS.length * rowH + footH;
+
+      // --- 3a) LEFT HEADER CARD (สถานี | ชื่อสถานี) ---
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, tblY, leftW, hdrH, 10, "#F3F7FC", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, tblY, leftW, hdrH, 10, null, "#D8E2F0");
+
+      ctx.strokeStyle = "#D4DFEE";
+      ctx.beginPath();
+      ctx.moveTo(cx + colCodeW, tblY + 8); ctx.lineTo(cx + colCodeW, tblY + hdrH - 8);
+      ctx.stroke();
+
+      ctx.fillStyle = "#1E3A5F";
+      ctx.font = `700 12px ${V4_FONT}`;
+      ctx.textAlign = "center";
+      ctx.fillText("สถานี", cx + colCodeW / 2, tblY + hdrH / 2);
+      ctx.fillText("ชื่อสถานี", cx + colCodeW + colNameW / 2, tblY + hdrH / 2);
+
+      // --- 3b) RIGHT HEADER CARD (วันที่ + เบิก / ผลได้) ---
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, rightX, tblY, rightW, hdrH, 10, "#F3F7FC", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, rightX, tblY, rightW, hdrH, 10, null, "#D8E2F0");
+
+      ctx.strokeStyle = "#D4DFEE";
+      ctx.beginPath();
+      ctx.moveTo(rightX + 1, tblY + 25); ctx.lineTo(rightX + rightW - 1, tblY + 25);
+      ctx.stroke();
+
+      days.forEach((d, idx) => {
+        const dx = rightX + idx * dayColW;
+        if (idx > 0) {
+          ctx.strokeStyle = "#CBD7E8";
+          ctx.beginPath(); ctx.moveTo(dx, tblY + 4); ctx.lineTo(dx, tblY + hdrH - 4); ctx.stroke();
+        }
+        ctx.strokeStyle = "#E2EAF4";
+        ctx.beginPath(); ctx.moveTo(dx + halfW, tblY + 25); ctx.lineTo(dx + halfW, tblY + hdrH - 4); ctx.stroke();
+
+        ctx.fillStyle = "#1E3A5F";
+        ctx.font = `700 12px ${V4_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(`วันที่ ${d}`, dx + dayColW / 2, tblY + 13);
+        ctx.fillStyle = "#475569";
+        ctx.font = `700 11px ${V4_FONT}`;
+        ctx.fillText("เบิก", dx + halfW / 2, tblY + 37.5);
+        ctx.fillText("ผลได้", dx + halfW + halfW / 2, tblY + 37.5);
+      });
+
+      // --- 3c) LEFT BODY CARD (SL01..SL09 + Navy รวมทั้งหมด) ---
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, bodyY, leftW, bodyH, 10, "#FFFFFF", null);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cx, bodyY, leftW, bodyH, 10);
+      ctx.clip();
+
+      STEP3_STATIONS.forEach((st, rIdx) => {
+        const ry = bodyY + rIdx * rowH;
+        ctx.fillStyle = rIdx % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+        ctx.fillRect(cx, ry, leftW, rowH);
+        if (rIdx > 0) {
+          ctx.strokeStyle = "#EDF2F7";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, ry); ctx.lineTo(cx + leftW, ry); ctx.stroke();
+        }
+        ctx.strokeStyle = "#E6ECF4";
+        ctx.beginPath(); ctx.moveTo(cx + colCodeW, ry); ctx.lineTo(cx + colCodeW, ry + rowH); ctx.stroke();
+
+        ctx.fillStyle = "#1E3A5F";
+        ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(st.code, cx + colCodeW / 2, ry + rowH / 2);
+
+        ctx.fillStyle = V4_THEME.inkSub;
+        ctx.font = `500 11.5px ${V4_FONT}`;
+        ctx.textAlign = "left";
+        ctx.fillText(st.name, cx + colCodeW + 10, ry + rowH / 2);
+      });
+
+      const totY = bodyY + STEP3_STATIONS.length * rowH;
+      ctx.fillStyle = V4_THEME.navy;
+      ctx.fillRect(cx, totY, leftW, footH);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 12.5px ${V4_FONT}`;
+      ctx.textAlign = "center";
+      ctx.fillText("รวมทั้งหมด (ตัน)", cx + leftW / 2, totY + footH / 2);
+
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, bodyY, leftW, bodyH, 10, null, "#D8E2F0");
+
+      // --- 3d) RIGHT BODY CARD (Daily Numbers + Navy Totals) ---
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, rightX, bodyY, rightW, bodyH, 10, "#FFFFFF", null);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(rightX, bodyY, rightW, bodyH, 10);
+      ctx.clip();
+
+      STEP3_STATIONS.forEach((st, rIdx) => {
+        const ry = bodyY + rIdx * rowH;
+        ctx.fillStyle = rIdx % 2 === 0 ? "#FFFFFF" : "#F8FAFC";
+        ctx.fillRect(rightX, ry, rightW, rowH);
+        if (rIdx > 0) {
+          ctx.strokeStyle = "#EDF2F7";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(rightX, ry); ctx.lineTo(rightX + rightW, ry); ctx.stroke();
+        }
+
+        days.forEach((d, dIdx) => {
+          const dx = rightX + dIdx * dayColW;
+          const v = state.data.days[d].step3.stations[st.code] || { inW: 0, outW: 0 };
+
+          if (dIdx > 0) {
+            ctx.strokeStyle = "#DCE5F0";
+            ctx.beginPath(); ctx.moveTo(dx, ry); ctx.lineTo(dx, ry + rowH); ctx.stroke();
+          }
+          ctx.strokeStyle = "#EDF2F7";
+          ctx.beginPath(); ctx.moveTo(dx + halfW, ry); ctx.lineTo(dx + halfW, ry + rowH); ctx.stroke();
+
+          ctx.font = `500 11px ${V4_FONT}`;
+          ctx.textAlign = "right";
+          ctx.fillStyle = v.inW > 0 ? V4_THEME.ink : "#CBD5E1";
+          ctx.fillText(v.inW > 0 ? fmtNum(v.inW, 2) : "-", dx + halfW - 6, ry + rowH / 2);
+          ctx.fillStyle = v.outW > 0 ? "#1E40AF" : "#CBD5E1";
+          ctx.font = v.outW > 0 ? `700 11px ${V4_FONT}` : `500 11px ${V4_FONT}`;
+          ctx.fillText(v.outW > 0 ? fmtNum(v.outW, 2) : "-", dx + dayColW - 6, ry + rowH / 2);
+        });
+      });
+
+      ctx.fillStyle = V4_THEME.navy;
+      ctx.fillRect(rightX, totY, rightW, footH);
+      days.forEach((d, dIdx) => {
+        const dx = rightX + dIdx * dayColW;
+        const s3 = state.data.days[d].step3;
+        if (dIdx > 0) {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.20)";
+          ctx.beginPath(); ctx.moveTo(dx, totY); ctx.lineTo(dx, totY + footH); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+        ctx.beginPath(); ctx.moveTo(dx + halfW, totY); ctx.lineTo(dx + halfW, totY + footH); ctx.stroke();
+
+        ctx.fillStyle = "#E2E8F0";
+        ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.textAlign = "right";
+        ctx.fillText(fmtNum(s3.totalIn, 2), dx + halfW - 6, totY + footH / 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(fmtNum(s3.totalOut, 2), dx + dayColW - 6, totY + footH / 2);
+      });
+
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, rightX, bodyY, rightW, bodyH, 10, null, "#D8E2F0");
+
+      // 4) Floating Chart Panel: % Yield Step-3 (same style as Step-5)
+      const chartPanelY = bodyY + bodyH + 14;
+      const chartPanelH = H - outerPad - innerPad - chartPanelY;
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, chartPanelY, cw, chartPanelH, 12, "#FFFFFF", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, chartPanelY, cw, chartPanelH, 12, null, V4_THEME.border);
+
+      ctx.fillStyle = V4_THEME.ink;
+      ctx.font = `700 14px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText("% Yield Step-3 รายวัน", cx + 18, chartPanelY + 22);
+
+      const a = {
+        x: cx + 68,
+        y: chartPanelY + 46,
+        w: cw - 68 - 84,
+        h: chartPanelH - 102,
+      };
+      const yMax = 1.2;
+
+      // Soft dashed gridlines + Y-axis
+      for (let i = 0; i <= 6; i++) {
+        const ratio = i / 6;
+        const y = a.y + a.h - ratio * a.h;
+        ctx.save();
+        ctx.strokeStyle = i === 0 ? "#CBD5E1" : "#E7EEEA";
+        ctx.lineWidth = i === 0 ? 1.2 : 1;
+        if (i > 0) ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); ctx.stroke();
+        ctx.restore();
+
+        ctx.font = `600 11px ${V4_FONT}`;
+        ctx.fillStyle = V4_THEME.inkMuted;
+        ctx.textAlign = "right";
+        ctx.fillText(fmtPct(ratio * yMax, 0), a.x - 10, y);
+      }
+
+      const slot = a.w / days.length;
+      const bw = Math.min(72, slot * 0.52);
+      days.forEach((d, i) => {
+        const s3 = state.data.days[d].step3;
+        const yld = s3.totalIn > 0 ? s3.totalOut / s3.totalIn : 0;
+        const bx = a.x + slot * i + (slot - bw) / 2;
+
+        const topBarY = v4DrawFramedStackedBar(ctx, bx, a.y + a.h, bw, a.h, yMax, [
+          { val: Math.min(yMax, Math.max(0, yld)), color: "#3B7DDD", fg: "#FFFFFF", hideLabel: true },
+        ]);
+
+        ctx.fillStyle = V4_THEME.ink;
+        ctx.font = `700 12px ${V4_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(fmtPct(yld, 1), bx + bw / 2, topBarY - 12);
+
+        ctx.fillStyle = V4_THEME.inkSub;
+        ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.fillText(`วันที่ ${d}`, bx + bw / 2, a.y + a.h + 18);
+      });
+
+      // Translucent light-gray average % Yield dashed line
+      const avgY = a.y + a.h - (Math.min(yMax, Math.max(0, avgYield)) / yMax) * a.h;
+      v4DrawAvgDashedLine(ctx, a.x, a.w, avgY, fmtPct(avgYield, 1), "right");
+
+      // Legend
+      drawLegend(ctx, [
+        { label: "% Yield Step-3", color: "#3B7DDD" },
+        { label: `เฉลี่ย % Yield (${fmtPct(avgYield, 1)})`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
+      ], cx + cw / 2, chartPanelY + chartPanelH - 16);
+
+      $("metaStep3").textContent = `วันที่ ${days[0]}–${days[days.length - 1]} ${THAI_MONTH_FULL[state.data.monthNum]} ${state.data.yearBE} · 9 สถานีตัดแต่งพิเศษ`;
+    }
+
+    // =========================================================================
+    // 10. Report 4: ประสิทธิภาพการผลิต เลือดหมูก้อนปรุงรสพาสเจอร์ไรซ์ (Step-5) — Dispatch v4 Style
+    // =========================================================================
+    function renderStep5() {
+      const days = getActiveDays((d) => (d.step5.normal + d.step5.sg) > 0);
+      const potCap = Math.max(100, Number($("inpStep5PotCap").value) || 1700);
+      renderPotEditor(days);
+
+      const W = 1220, H = 900;
+      const ctx = initCanvas("canvasStep5", W, H);
+      const outerPad = 16, innerPad = 24;
+      v4DrawCardShell(ctx, W, H, outerPad);
+
+      const cx = outerPad + innerPad;
+      const cy = outerPad + innerPad;
+      const cw = W - (outerPad + innerPad) * 2;
+
+      if (!days.length) {
+        v4DrawHeader(ctx, cx, cy, cw, "ประสิทธิภาพการผลิต เลือดหมูก้อนปรุงรสพาสเจอร์ไรซ์ (Step-5)", "โรงงานบางคล้า", "ไม่มีข้อมูล");
+        $("metaStep5").textContent = "ไม่มีข้อมูล Step-5 ในช่วงวันที่ที่เลือก";
+        return;
+      }
+
+      const rows = days.map((d) => {
+        const s5 = state.data.days[d].step5;
+        const s1 = state.data.days[d].step1;
+        const pigs = s1.white.qty + s1.black.qty + s1.p.qty;
+        const total = s5.normal + s5.sg;
+        const pots = getPotCount(d);
+        const util = pots > 0 ? total / (pots * potCap) : 0;
+        return { day: d, pigs, normal: s5.normal, sg: s5.sg, total, pots, util };
+      });
+
+      const latest = rows[rows.length - 1];
+      const sumTotal = rows.reduce((s, r) => s + r.total, 0);
+      const sumNormal = rows.reduce((s, r) => s + r.normal, 0);
+      const sumSg = rows.reduce((s, r) => s + r.sg, 0);
+      const sumPots = rows.reduce((s, r) => s + r.pots, 0);
+      const avgTotal = sumTotal / rows.length;
+      const avgPots = sumPots / rows.length;
+      const avgUtil = sumPots > 0 ? sumTotal / (sumPots * potCap) : 0;
+
+      // 1) Executive Header
+      const badge = `ข้อมูลถึงวันที่ ${latest.day} ${THAI_MONTH_SHORT[state.data.monthNum] || ""} ${state.data.yearBE}`;
+      v4DrawHeader(
+        ctx, cx, cy, cw,
+        "ประสิทธิภาพการผลิต เลือดหมูก้อนปรุงรสพาสเจอร์ไรซ์ (Step-5)",
+        `โรงงานบางคล้า · สรุปยอดผลิตประจำวัน (ธรรมดา / สิงคโปร์) เทียบ %Utilize · CAP ${fmtNum(potCap)} ถาด/หม้อ`,
+        badge, V4_THEME.primary
+      );
+
+      // 2) 4 KPI Cards
+      const kpiY = cy + 68;
+      const kpiH = 82;
+      v4DrawKpiStrip(ctx, cx, kpiY, cw, kpiH, [
+        {
+          label: `ยอดผลิตสะสม (${rows.length} วัน)`,
+          value: `${fmtNum(sumTotal, 0)} ถาด`,
+          sub: `ธรรมดา ${fmtNum(sumNormal, 0)} (${sumTotal > 0 ? fmtPct(sumNormal / sumTotal, 1) : "-"}) · สิงคโปร์ ${fmtNum(sumSg, 0)} (${sumTotal > 0 ? fmtPct(sumSg / sumTotal, 1) : "-"})`,
+          accent: V4_THEME.primary,
+          valueColor: V4_THEME.primary,
+          bg: V4_THEME.primarySoft,
+          border: V4_THEME.primaryBorder,
+        },
+        {
+          label: "เฉลี่ยผลิตต่อวัน",
+          value: `${fmtNum(avgTotal, 0)} ถาด/วัน`,
+          sub: `วันล่าสุด (วันที่ ${latest.day}): ${fmtNum(latest.total, 0)} ถาด`,
+          accent: V4_THEME.blueDark,
+          valueColor: V4_THEME.blueDark,
+        },
+        {
+          label: "%Utilize เฉลี่ย",
+          value: fmtPct(avgUtil, 1),
+          sub: `วันล่าสุด (วันที่ ${latest.day}): ${fmtPct(latest.util, 1)} · CAP ${fmtNum(potCap)} ถาด/หม้อ`,
+          accent: V4_THEME.amber,
+          valueColor: V4_THEME.amberDark,
+        },
+        {
+          label: "จำนวนหม้อต้มเฉลี่ย",
+          value: `${fmtNum(avgPots, 1)} หม้อ/วัน`,
+          sub: `สะสม ${fmtNum(sumPots, 0)} หม้อ · หมูวันล่าสุด ${latest.pigs > 0 ? fmtNum(latest.pigs, 0) : "-"} ตัว`,
+          accent: V4_THEME.ink,
+        },
+      ]);
+
+      // 3) Floating Chart Panel
+      const chartPanelY = kpiY + kpiH + 14;
+      const chartPanelH = 420;
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, chartPanelY, cw, chartPanelH, 12, "#FFFFFF", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, chartPanelY, cw, chartPanelH, 12, null, V4_THEME.border);
+
+      const labelColW = 210;
+      const a = {
+        x: cx + labelColW,
+        y: chartPanelY + 34,
+        w: cw - labelColW - 84,
+        h: 318,
+      };
+      const maxVal = Math.max(25000, Math.ceil(Math.max(...rows.map((r) => r.total)) / 5000) * 5000 + 5000);
+      const yMaxR = 1.25;
+
+      // Dashed soft gridlines + Y-axes
+      for (let i = 0; i <= 5; i++) {
+        const ratio = i / 5;
+        const y = a.y + a.h - ratio * a.h;
+        ctx.save();
+        ctx.strokeStyle = i === 0 ? "#CBD5E1" : "#E7EEEA";
+        ctx.lineWidth = i === 0 ? 1.2 : 1;
+        if (i > 0) ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); ctx.stroke();
+        ctx.restore();
+
+        ctx.font = `600 11px ${V4_FONT}`;
+        ctx.fillStyle = V4_THEME.inkMuted;
+        ctx.textAlign = "right";
+        ctx.fillText(fmtNum(ratio * maxVal, 0), a.x - 10, y);
+        ctx.textAlign = "left";
+        ctx.fillText(fmtPct(ratio * yMaxR, 0), a.x + a.w + 10, y);
+      }
+
+      // Left axis title
+      ctx.fillStyle = V4_THEME.inkMuted;
+      ctx.font = `700 11.5px ${V4_FONT}`;
+      ctx.textAlign = "right";
+      ctx.fillText("จำนวน (ถาด)", a.x - 10, a.y - 16);
+      ctx.textAlign = "left";
+      ctx.fillText("%Utilize", a.x + a.w + 10, a.y - 16);
+
+      const slot = a.w / rows.length;
+      const bw = Math.min(72, slot * 0.54);
+      const pts = [];
+
+      rows.forEach((r, i) => {
+        const bx = a.x + slot * i + (slot - bw) / 2;
+
+        const topBarY = v4DrawFramedStackedBar(ctx, bx, a.y + a.h, bw, a.h, maxVal, [
+          { val: r.normal, color: "#1E8E60", fg: "#FFFFFF" },
+          { val: r.sg,     color: "#EC9F58", fg: "#FFFFFF" },
+        ]);
+
+        // Total label above bar
+        ctx.fillStyle = V4_THEME.ink;
+        ctx.font = `700 12px ${V4_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(fmtNum(r.total, 0), bx + bw / 2, topBarY - 12);
+
+        // X-axis day label (uniform style for all days)
+        ctx.fillStyle = V4_THEME.inkSub;
+        ctx.font = `700 11.5px ${V4_FONT}`;
+        ctx.fillText(`วันที่ ${r.day}`, bx + bw / 2, a.y + a.h + 18);
+
+        // %Utilize point
+        const ly = a.y + a.h - (Math.min(yMaxR, Math.max(0, r.util)) / yMaxR) * a.h;
+        pts.push({ x: bx + bw / 2, y: ly, label: fmtPct(r.util, 1) });
+      });
+
+      // Average %Utilize dashed line + right-side translucent light-gray tag
+      const avgUtilY = a.y + a.h - (Math.min(yMaxR, Math.max(0, avgUtil)) / yMaxR) * a.h;
+      v4DrawAvgDashedLine(ctx, a.x, a.w, avgUtilY, fmtPct(avgUtil, 1), "right");
+
+      // %Utilize line with white-filled amber-stroked markers + uniform pill badges
+      ctx.save();
+      ctx.strokeStyle = V4_THEME.amber;
+      ctx.lineWidth = 2.8;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+      ctx.restore();
+
+      pts.forEach((p) => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = V4_THEME.amber;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2); ctx.stroke();
+
+        v4DrawPill(
+          ctx, p.x, p.y - 19, p.label,
+          V4_THEME.amberSoft,
+          V4_THEME.amberDark,
+          11,
+          V4_THEME.amberBorder
+        );
+      });
+
+      // Legend
+      drawLegend(ctx, [
+        { label: "เลือดหมูก้อนปรุงรส", color: "#1E8E60" },
+        { label: "เลือดหมูก้อนปรุงรส (สิงคโปร์)", color: "#EC9F58" },
+        { label: "%Utilize", color: V4_THEME.amber, type: "line" },
+        { label: `เฉลี่ย %Utilize (${fmtPct(avgUtil, 1)})`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
+      ], cx + cw / 2, chartPanelY + chartPanelH - 18);
+
+      // 4) Floating Split Header + Clean Horizontal Body Table (Dispatch v4 Style)
+      const tblY = chartPanelY + chartPanelH + 14;
+      const hdrH = 36;
+      const hdrBodyGap = 8;
+      const rh = 31;
+      const lastRowH = 36;
+      const rowDefs = [
+        { label: "จำนวนหมู (ตัว)",               bg: "#FFFFFF", fmt: (r) => r.pigs > 0 ? fmtNum(r.pigs, 0) : "-" },
+        { label: "รวมผลิต (ถาด)",                bg: "#F3F7FC", fmt: (r) => fmtNum(r.total, 0), bold: true, color: "#1E40AF" },
+        { label: "เลือดหมูก้อนปรุงรส",           bg: "#FFFFFF", fmt: (r) => r.normal > 0 ? fmtNum(r.normal, 0) : "-" },
+        { label: "เลือดหมูก้อนปรุงรส (สิงคโปร์)", bg: "#F8FAFC", fmt: (r) => r.sg > 0 ? fmtNum(r.sg, 0) : "-" },
+        { label: "จำนวนหม้อต้มที่ใช้ (หม้อ)",     bg: "#FFFFFF", fmt: (r) => fmtNum(r.pots, 0) },
+        { label: "%Utilize",                     bg: V4_THEME.navy, fmt: (r) => fmtPct(r.util, 1), bold: true, color: "#FFFFFF", isFooter: true },
+      ];
+
+      const tblDataW = cw - labelColW;
+      const tblSlot = tblDataW / rows.length;
+
+      // 4a) Floating Light Header Card
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, tblY, cw, hdrH, 10, "#F3F7FC", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, tblY, cw, hdrH, 10, null, "#D8E2F0");
+
+      ctx.fillStyle = "#1E3A5F";
+      ctx.font = `700 12.5px ${V4_FONT}`;
+      ctx.textAlign = "left";
+      ctx.fillText("รายการสรุป Step-5", cx + 16, tblY + hdrH / 2);
+
+      rows.forEach((r, i) => {
+        const colX = cx + labelColW + i * tblSlot;
+        ctx.strokeStyle = "#DCE5F0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(colX, tblY + 6);
+        ctx.lineTo(colX, tblY + hdrH - 6);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1E3A5F";
+        ctx.font = `700 12.5px ${V4_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(`วันที่ ${r.day}`, colX + tblSlot / 2, tblY + hdrH / 2);
+      });
+
+      // 4b) Floating Clean Horizontal Body Card
+      const bodyY = tblY + hdrH + hdrBodyGap;
+      const bodyH = (rowDefs.length - 1) * rh + lastRowH;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, cx, bodyY, cw, bodyH, 10, "#FFFFFF", null);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(cx, bodyY, cw, bodyH, 10);
+      ctx.clip();
+
+      let curRowY = bodyY;
+      rowDefs.forEach((rd, rIdx) => {
+        const curH = rd.isFooter ? lastRowH : rh;
+        ctx.fillStyle = rd.bg;
+        ctx.fillRect(cx, curRowY, cw, curH);
+
+        if (rIdx > 0 && !rd.isFooter) {
+          ctx.strokeStyle = "#EDF2F7";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, curRowY);
+          ctx.lineTo(cx + cw, curRowY);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = rd.color || V4_THEME.inkSub;
+        ctx.font = `700 ${rd.isFooter ? 13 : 12}px ${V4_FONT}`;
+        ctx.textAlign = "left";
+        ctx.fillText(rd.label, cx + 16, curRowY + curH / 2);
+
+        rows.forEach((r, dIdx) => {
+          const colX = cx + labelColW + dIdx * tblSlot;
+          ctx.strokeStyle = rd.isFooter ? "rgba(255, 255, 255, 0.16)" : "#E6ECF4";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(colX, curRowY);
+          ctx.lineTo(colX, curRowY + curH);
+          ctx.stroke();
+
+          ctx.fillStyle = rd.color || V4_THEME.ink;
+          ctx.font = `${rd.bold ? "700" : "500"} ${rd.isFooter ? 13 : 12}px ${V4_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(rd.fmt(r), colX + tblSlot / 2, curRowY + curH / 2);
+        });
+        curRowY += curH;
+      });
+
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, bodyY, cw, bodyH, 10, null, "#D8E2F0");
+
+      $("metaStep5").textContent = `วันที่ ${days[0]}–${days[days.length - 1]} ${THAI_MONTH_FULL[state.data.monthNum]} ${state.data.yearBE} · CAP ${fmtNum(potCap)} ถาด/หม้อ`;
+    }
+
+    function renderAllReports() {
+      if (!state.data) return;
+      renderStep1();
+      renderStep2();
+      renderStep3();
+      renderStep5();
+      updateSelectedCount();
+    }
+
+    // =========================================================================
+    // 11. Export, Clipboard & LINE Auto-Send
+    // =========================================================================
+    const REPORT_DEFS = [
+      { cid: "canvasStep1", label: "รูปที่ 1: ประสิทธิภาพการผลิต Step-1", name: "1.ประสิทธิภาพการผลิต_Step-1_บางคล้า" },
+      { cid: "canvasStep2", label: "รูปที่ 2: ประสิทธิภาพการผลิต Step-2", name: "2.ประสิทธิภาพการผลิต_Step-2_บางคล้า" },
+      { cid: "canvasStep3", label: "รูปที่ 3: ประสิทธิภาพการผลิต Step-3", name: "3.ประสิทธิภาพการผลิต_Step-3_บางคล้า" },
+      { cid: "canvasStep5", label: "รูปที่ 4: ประสิทธิภาพการผลิต Step-5", name: "4.ประสิทธิภาพการผลิต_Step-5_บางคล้า" },
+    ];
+
+    function getSelectedReportItems() {
+      return REPORT_DEFS.filter((it) => {
+        const chk = document.querySelector(`.report-select-chk[data-cid="${it.cid}"]`);
+        return chk && chk.checked;
+      });
+    }
+
+    function renderReportSelectMenu() {
+      const menu = $("reportSelectMenu");
+      if (!menu) return;
+      const items = getSelectedReportItems();
+      const allChecked = items.length === REPORT_DEFS.length;
+      menu.innerHTML = "";
+
+      const allLbl = document.createElement("label");
+      allLbl.className = "select-dd-item all-item";
+      allLbl.innerHTML = `<input type="checkbox" ${allChecked ? "checked" : ""} /><span>เลือกทั้งหมด (${items.length}/${REPORT_DEFS.length})</span>`;
+      allLbl.querySelector("input").addEventListener("change", (e) => {
+        const checked = e.target.checked;
+        document.querySelectorAll(".report-select-chk").forEach((chk) => {
+          chk.checked = checked;
+          chk.closest(".report-card").classList.toggle("unselected", !checked);
+        });
+        updateSelectedCount();
+      });
+      menu.appendChild(allLbl);
+
+      REPORT_DEFS.forEach((def) => {
+        const cardChk = document.querySelector(`.report-select-chk[data-cid="${def.cid}"]`);
+        const isChk = !!(cardChk && cardChk.checked);
+        const lbl = document.createElement("label");
+        lbl.className = "select-dd-item";
+        lbl.innerHTML = `<input type="checkbox" ${isChk ? "checked" : ""} /><span>${def.label}</span>`;
+        lbl.querySelector("input").addEventListener("change", (e) => {
+          if (cardChk) {
+            cardChk.checked = e.target.checked;
+            cardChk.closest(".report-card").classList.toggle("unselected", !e.target.checked);
+          }
+          updateSelectedCount();
+        });
+        menu.appendChild(lbl);
+      });
+    }
+
+    function updateSelectedCount() {
+      const items = getSelectedReportItems();
+      const total = REPORT_DEFS.length;
+      const sel = items.length;
+      const btn = $("btnToggleReportSelectMenu");
+      if (btn) {
+        if (sel === total) btn.textContent = `☑️ เลือกรูปส่ง/Export: ทั้งหมด (${sel}/${total}) ▾`;
+        else if (sel === 0) btn.textContent = `⬜ เลือกรูปส่ง/Export: ไม่ได้เลือก (0/${total}) ▾`;
+        else btn.textContent = `☑️ เลือกรูปส่ง/Export: เลือก ${sel}/${total} รูป ▾`;
+      }
+      const lineBtn = $("btnSendLine");
+      if (lineBtn) {
+        if (!state.data) lineBtn.textContent = "ส่งเข้า LINE (Auto)";
+        else if (sel === total) lineBtn.textContent = `ส่งเข้า LINE (${sel} รูป)`;
+        else lineBtn.textContent = `ส่งเข้า LINE (${sel}/${total} รูป)`;
+      }
+      renderReportSelectMenu();
+      const hasData = !!state.data && sel > 0;
+      $("btnExportAllPng").disabled = !hasData;
+      $("btnExportAllJpg").disabled = !hasData;
+      $("btnSendLine").disabled = !hasData;
+    }
+
+    async function copyCanvasToClipboard(canvasId, label) {
+      const c = $(canvasId);
+      try {
+        const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        showToast(`คัดลอกรูป ${label} ลง Clipboard แล้ว (กด Ctrl+V / Cmd+V วางใน LINE ได้เลย)`);
+      } catch (err) {
+        showToast(`คัดลอกไม่สำเร็จ (${err.message}) — แนะนำกดปุ่ม Export PNG แทน`, true);
+      }
+    }
+
+    function exportCanvas(canvasId, format, baseName) {
+      const c = $(canvasId);
+      const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+      const ext = format === "jpeg" ? "jpg" : "png";
+      const cut = $("selCutoffDay").value || "";
+      const url = c.toDataURL(mime, 0.94);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${baseName}_วันที่${cut}.${ext}`;
+      a.click();
+      showToast(`ดาวน์โหลด ${a.download} เรียบร้อย`);
+    }
+
+    async function exportAllZip(format) {
+      const items = getSelectedReportItems();
+      if (!items.length) return showToast("กรุณาเลือกอย่างน้อย 1 รูป", true);
+      const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+      const ext = format === "jpeg" ? "jpg" : "png";
+      const files = [];
+      for (const it of items) {
+        const blob = await new Promise((res) => $(it.cid).toBlob(res, mime, 0.94));
+        files.push({ name: `${it.name}.${ext}`, bytes: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      const zipBlob = buildZipBlob(files);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = `Step_Report_Bangkla_วันที่${$("selCutoffDay").value}_${ext.toUpperCase()}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast(`Export ZIP (${items.length} รูป) เรียบร้อย`);
+    }
+
+    // --- LINE Config (100% compatible with PRW Dispatch v4 & LINE_Relay_AppsScript.gs) ---
+    function loadLineConfig() {
+      try {
+        const raw = localStorage.getItem(LINE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const groups = Array.isArray(parsed.groups) && parsed.groups.length
+            ? parsed.groups.map((g, i) => ({
+                id: g.id || `g_${i}`,
+                name: g.name || "ห้องเริ่มต้น",
+                targetId: g.targetId != null ? g.targetId : (g.id && String(g.id).startsWith("C") ? g.id : ""),
+              }))
+            : [{ id: "g_default", name: "ห้องเริ่มต้น (ค่าใน Script)", targetId: "" }];
+          return {
+            relayUrl: parsed.relayUrl || "",
+            secret: parsed.secret || "",
+            imgFormat: parsed.imgFormat === "png" ? "png" : "jpeg",
+            sendMode: parsed.sendMode || "images",
+            groups,
+            defaultGroupId: parsed.defaultGroupId || groups[0].id,
+          };
+        }
+      } catch (_) {}
+      return {
+        relayUrl: "",
+        secret: "",
+        imgFormat: "jpeg",
+        sendMode: "images",
+        groups: [{ id: "g_default", name: "ห้องเริ่มต้น (ค่าใน Script)", targetId: "" }],
+        defaultGroupId: "g_default",
+      };
+    }
+
+    function saveLineConfig(cfg) {
+      localStorage.setItem(LINE_STORAGE_KEY, JSON.stringify(cfg));
+      refreshLineGroupDropdown();
+    }
+
+    function getSelectedLineGroup(cfg) {
+      const selId = $("selLineGroup").value;
+      return (cfg.groups || []).find((g) => g.id === selId) || (cfg.groups && cfg.groups[0]) || { id: "g_default", name: "ห้องเริ่มต้น", targetId: "" };
+    }
+
+    function refreshLineGroupDropdown() {
+      const cfg = loadLineConfig();
+      const sel = $("selLineGroup");
+      sel.innerHTML = "";
+      for (const g of cfg.groups) {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.name || g.targetId || "ห้องเริ่มต้น";
+        sel.appendChild(opt);
+      }
+      if (cfg.defaultGroupId && cfg.groups.some((g) => g.id === cfg.defaultGroupId)) {
+        sel.value = cfg.defaultGroupId;
+      }
+    }
+
+    function renderModalLineGroups() {
+      const wrap = $("lineGroupsList");
+      wrap.innerHTML = "";
+      state.modalLineGroups.forEach((g, idx) => {
+        const row = document.createElement("div");
+        row.className = "line-group-row";
+        row.innerHTML = `<input class="lg-name-input" value="${(g.name || "").replace(/"/g, "&quot;")}" /><span class="lg-id">${g.targetId || "(ใช้ค่าใน Script)"}</span><button class="btn-link danger" type="button">ลบ</button>`;
+        row.querySelector("input").addEventListener("input", (e) => { g.name = e.target.value; });
+        row.querySelector("button").addEventListener("click", () => {
+          state.modalLineGroups.splice(idx, 1);
+          renderModalLineGroups();
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    async function postToLineRelay(url, payload, signal) {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal,
+      });
+      const txt = await resp.text();
+      let data;
+      try {
+        data = JSON.parse(txt);
+      } catch (_) {
+        throw new Error(`ตอบกลับจาก Relay ไม่ใช่ JSON: ${txt.slice(0, 120)}`);
+      }
+      if (!resp.ok || data.ok === false) {
+        throw new Error(data.error || `HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    async function sendSelectedToLine() {
+      const cfg = loadLineConfig();
+      if (!cfg.relayUrl) {
+        showToast("กรุณากด 'ตั้งค่า LINE' เพื่อใส่ Relay URL ก่อน", true);
+        $("btnOpenLineSettings").click();
+        return;
+      }
+      const items = getSelectedReportItems();
+      if (!items.length) return showToast("กรุณาเลือกอย่างน้อย 1 รูป", true);
+
+      const grp = getSelectedLineGroup(cfg);
+      const abortCtrl = new AbortController();
+      state.activeTaskController = abortCtrl;
+      $("btnSendLine").disabled = true;
+
+      try {
+        const fmt = cfg.imgFormat === "png" ? "png" : "jpeg";
+        const mime = fmt === "jpeg" ? "image/jpeg" : "image/png";
+        const ext = fmt === "jpeg" ? "jpg" : "png";
+        const batchId = `bangkla_step_${Date.now()}`;
+        const uploadedImages = [];
+
+        for (let i = 0; i < items.length; i++) {
+          if (abortCtrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+          const it = items[i];
+          showLoading(`กำลังอัปโหลดรูปที่ ${i + 1}/${items.length} (${it.label}) เพื่อส่งเข้า "${grp.name}"...`, true);
+          const dataUrl = $(it.cid).toDataURL(mime, 0.92);
+          const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+          const res = await postToLineRelay(cfg.relayUrl, {
+            action: "upload_image",
+            secret: cfg.secret || "",
+            batchId,
+            order: i + 1,
+            filename: `${it.name}.${ext}`,
+            mimeType: mime,
+            base64,
+          }, abortCtrl.signal);
+          uploadedImages.push({
+            order: i + 1,
+            url: res.imageUrl,
+            fileId: res.fileId,
+            caption: it.label || it.name,
+          });
+        }
+
+        if (abortCtrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+        const sendMode = $("selLineSendMode").value || "images";
+        updateLoading(
+          sendMode === "carousel"
+            ? `กำลังส่ง Flex Carousel (${uploadedImages.length} การ์ด) เข้าห้อง "${grp.name}"...`
+            : `กำลังส่งรูปทั้ง ${uploadedImages.length} รูปเข้าห้อง "${grp.name}"...`
+        );
+
+        await postToLineRelay(cfg.relayUrl, {
+          action: "push_line",
+          secret: cfg.secret || "",
+          targetId: grp.targetId || "",
+          sendMode,
+          title: `ประสิทธิภาพการผลิต Step 1–5 (บางคล้า) วันที่ ${$("selCutoffDay").value}/${state.data.monthNum}/${state.data.yearBE}`,
+          images: uploadedImages,
+          xlsx: null,
+        }, abortCtrl.signal);
+
+        hideLoading();
+        showToast(`ส่งรายงานเข้าห้อง "${grp.name}" สำเร็จครบ ${uploadedImages.length} รูป!`);
+      } catch (err) {
+        hideLoading();
+        if (err && err.name === "AbortError") {
+          showToast("ยกเลิกการส่งรายงานเข้า LINE แล้ว");
+        } else {
+          showToast(`ส่งเข้า LINE ไม่สำเร็จ: ${err.message}`, true, 6500);
+        }
+      } finally {
+        state.activeTaskController = null;
+        updateSelectedCount();
+      }
+    }
+
+    // =========================================================================
+    // 12. Local Cache & JSON Import/Export
+    // =========================================================================
+    function loadHistorySnapshot() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function mergeWithHistory(newObj) {
+      if (!$("chkUseHistory") || !$("chkUseHistory").checked) return newObj;
+      const hist = loadHistorySnapshot();
+      if (!hist || !hist.days) return newObj;
+      // Only merge if same month & yearBE
+      if (hist.monthNum !== newObj.monthNum || hist.yearBE !== newObj.yearBE) return newObj;
+      const mergedDays = { ...hist.days, ...newObj.days };
+      const mergedPot = { ...(hist.potOverrides || {}), ...(newObj.potOverrides || {}) };
+      const mergedS1 = { ...(hist.step1Overrides || {}), ...(newObj.step1Overrides || {}) };
+      return {
+        ...newObj,
+        days: mergedDays,
+        potOverrides: mergedPot,
+        step1Overrides: mergedS1,
+      };
+    }
+
+    function updateCacheUI() {
+      const obj = loadHistorySnapshot();
+      const hasHist = !!(obj && obj.days && Object.keys(obj.days).length);
+      const dayKeys = hasHist ? Object.keys(obj.days).map(Number).sort((a, b) => a - b) : [];
+      const dayCount = dayKeys.length;
+      const mShort = hasHist ? (THAI_MONTH_SHORT[obj.monthNum] || "") : "";
+      const yr2 = hasHist ? String(obj.yearBE || "").slice(-2) : "";
+
+      $("pillHistoryStatus").className = "sys-pill " + (hasHist ? "ok" : "warn");
+      $("pillHistoryStatus").textContent = hasHist
+        ? `● History (บางคล้า) ${dayCount} วัน`
+        : "● History: ยังไม่ตั้ง";
+
+      $("btnClearCache").disabled = !hasHist;
+      $("btnExportJson").disabled = !state.data;
+      $("btnSaveHistory").disabled = !state.data;
+      $("emptyCacheWrap").classList.toggle("hidden", !hasHist || !!state.data);
+
+      if (hasHist) {
+        const rangeStr = dayCount === 1
+          ? `${dayKeys[0]} ${mShort} ${yr2}`
+          : `${dayKeys[0]} ${mShort} ${yr2} – ${dayKeys[dayCount - 1]} ${mShort} ${yr2}`;
+        $("historyStatusText").textContent = `[บางคล้า] บันทึกแล้ว (${rangeStr} (${dayCount} วัน)) จาก ${obj.fileName}`;
+        $("btnOpenFromCache").textContent = `📂 เปิดข้อมูลจากฐานประวัติ (${rangeStr} · ${dayCount} วัน)`;
+      } else {
+        $("historyStatusText").textContent = "ยังไม่ได้บันทึกฐานประวัติ";
+      }
+    }
+
+    function saveHistoryNow(silent = false) {
+      if (!state.data) return;
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(state.data));
+        if (!silent) showToast("บันทึกเป็นฐานประวัติ (History) เรียบร้อยแล้ว");
+      } catch (err) {
+        if (!silent) showToast(`บันทึกฐานประวัติไม่สำเร็จ: ${err.message}`, true);
+      }
+      updateCacheUI();
+    }
+
+    function saveCacheIfEnabled() {
+      if (state.data && $("chkAutoSaveCache").checked) {
+        saveHistoryNow(true);
+      } else {
+        updateCacheUI();
+      }
+    }
+
+    function activateData(dataObj) {
+      state.data = dataObj;
+      state.step5EditDay = null;
+      const days = getSortedDays();
+      const totalRows = (dataObj.allDocRows || 0) + (dataObj.expRows || 0);
+      const rowsTxt = totalRows > 0 ? ` (${totalRows.toLocaleString()} แถว)` : ` (${days.length} วัน)`;
+      $("loadedFilesPills").innerHTML = `<span class="file-pill">📄 ${dataObj.fileName}${rowsTxt}</span>`;
+      $("loadedFilesBar").classList.remove("hidden");
+      $("controlsBar").classList.remove("hidden");
+      $("emptyState").classList.add("hidden");
+      $("reportsArea").classList.remove("hidden");
+      populateControls();
+      renderAllReports();
+      saveCacheIfEnabled();
+    }
+
+    // =========================================================================
+    // 13. Event Bindings
+    // =========================================================================
+    async function handleFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".xlsx")) {
+        showToast("กรุณาเลือกไฟล์นามสกุล .xlsx เท่านั้น", true);
+        return;
+      }
+      state.activeTaskController = new AbortController();
+      try {
+        const parsed = await parseProductionXlsx(file, state.activeTaskController);
+        hideLoading();
+        const merged = mergeWithHistory(parsed);
+        activateData(merged);
+        showToast(`ประมวลผล ${file.name} สำเร็จ (${getSortedDays().length} วัน)`);
+      } catch (err) {
+        hideLoading();
+        if (err.name === "AbortError") showToast("ยกเลิกการอ่านไฟล์แล้ว", true);
+        else showToast(`อ่านไฟล์ไม่สำเร็จ: ${err.message}`, true, 6000);
+      } finally {
+        state.activeTaskController = null;
+        $("fileInput").value = "";
+      }
+    }
+
+    $("dropZone").addEventListener("click", () => $("fileInput").click());
+    $("fileInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+    $("dropZone").addEventListener("dragover", (e) => { e.preventDefault(); $("dropZone").classList.add("drag-over"); });
+    $("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("drag-over"));
+    $("dropZone").addEventListener("drop", (e) => {
+      e.preventDefault();
+      $("dropZone").classList.remove("drag-over");
+      handleFile(e.dataTransfer.files[0]);
+    });
+
+    $("btnClearData").addEventListener("click", () => {
+      state.data = null;
+      $("loadedFilesBar").classList.add("hidden");
+      $("controlsBar").classList.add("hidden");
+      $("reportsArea").classList.add("hidden");
+      $("emptyState").classList.remove("hidden");
+      updateSelectedCount();
+      updateCacheUI();
+    });
+
+    ["selCutoffDay", "selDaysCount", "selEndDay", "inpStep1Cap", "inpStep1Target", "inpStep5PotCap"].forEach((id) => {
+      $(id).addEventListener("change", () => {
+        renderAllReports();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        state.activeTab = tab;
+        $("cardStep1").classList.toggle("hidden", tab !== "all" && tab !== "step1");
+        $("cardStep2").classList.toggle("hidden", tab !== "all" && tab !== "step2");
+        $("cardStep3").classList.toggle("hidden", tab !== "all" && tab !== "step3");
+        $("cardStep5").classList.toggle("hidden", tab !== "all" && tab !== "step5");
+      });
+    });
+
+    document.querySelectorAll(".report-select-chk").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        chk.closest(".report-card").classList.toggle("unselected", !chk.checked);
+        updateSelectedCount();
+      });
+    });
+
+    $("btnToggleReportSelectMenu").addEventListener("click", (e) => {
+      e.stopPropagation();
+      renderReportSelectMenu();
+      $("reportSelectMenu").classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      const wrap = $("reportSelectDropdown");
+      if (wrap && !wrap.contains(e.target)) {
+        $("reportSelectMenu").classList.add("hidden");
+      }
+    });
+
+    $("btnExportAllPng").addEventListener("click", () => exportAllZip("png"));
+    $("btnExportAllJpg").addEventListener("click", () => exportAllZip("jpeg"));
+    $("btnSendLine").addEventListener("click", sendSelectedToLine);
+
+    function toggleSysDrawer() {
+      const hidden = $("systemDrawer").classList.toggle("hidden");
+      $("btnToggleSysDrawer").textContent = hidden ? "⚙️ จัดการระบบ ▾" : "⚙️ จัดการระบบ ▴";
+    }
+    $("btnToggleSysDrawer").addEventListener("click", toggleSysDrawer);
+    $("pillHistoryStatus").addEventListener("click", toggleSysDrawer);
+    $("btnSaveHistory").addEventListener("click", () => saveHistoryNow(false));
+    $("btnOpenFromCache").addEventListener("click", () => {
+      const obj = loadHistorySnapshot();
+      if (obj) activateData(obj);
+      else showToast("ไม่สามารถเปิดฐานประวัติได้", true);
+    });
+    $("btnClearCache").addEventListener("click", () => {
+      localStorage.removeItem(CACHE_KEY);
+      updateCacheUI();
+      showToast("ล้างฐานประวัติ (History) เรียบร้อย");
+    });
+    $("btnExportJson").addEventListener("click", () => {
+      if (!state.data) return;
+      const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Step_Report_Bangkla_${state.data.yearBE}_${state.data.monthNum}.json`;
+      a.click();
+    });
+    $("btnImportJson").addEventListener("click", () => $("jsonFileInput").click());
+    $("jsonFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const obj = JSON.parse(await f.text());
+        activateData(obj);
+        showToast(`นำเข้า ${f.name} เรียบร้อย`);
+      } catch (err) {
+        showToast(`ไฟล์ JSON ไม่ถูกต้อง: ${err.message}`, true);
+      }
+      e.target.value = "";
+    });
+
+    // LINE Modal bindings
+    $("btnOpenLineSettings").addEventListener("click", () => {
+      const cfg = loadLineConfig();
+      $("inpLineRelayUrl").value = cfg.relayUrl || "";
+      $("inpLineSecret").value = cfg.secret || "";
+      $("selLineImgFormat").value = cfg.imgFormat || "jpeg";
+      state.modalLineGroups = (cfg.groups || []).map((g) => ({ ...g }));
+      renderModalLineGroups();
+      $("lineModal").classList.remove("hidden");
+    });
+    const closeLineModal = () => $("lineModal").classList.add("hidden");
+    $("btnCloseLineModal").addEventListener("click", closeLineModal);
+    $("btnCancelLineModal").addEventListener("click", closeLineModal);
+    $("btnAddLineGroup").addEventListener("click", () => {
+      const name = $("inpNewGroupName").value.trim() || "ห้องใหม่";
+      const targetId = $("inpNewGroupId").value.trim();
+      state.modalLineGroups.push({ id: "g_" + Date.now(), name, targetId });
+      $("inpNewGroupName").value = "";
+      $("inpNewGroupId").value = "";
+      renderModalLineGroups();
+    });
+    $("btnSaveLineSettings").addEventListener("click", () => {
+      const groups = state.modalLineGroups.length
+        ? state.modalLineGroups
+        : [{ id: "g_default", name: "ห้องเริ่มต้น (ค่าใน Script)", targetId: "" }];
+      saveLineConfig({
+        relayUrl: $("inpLineRelayUrl").value.trim(),
+        secret: $("inpLineSecret").value.trim(),
+        imgFormat: $("selLineImgFormat").value,
+        sendMode: $("selLineSendMode").value || "images",
+        groups,
+        defaultGroupId: groups[0].id,
+      });
+      closeLineModal();
+      showToast("บันทึกการตั้งค่า LINE เรียบร้อย");
+    });
+
+    // Init
+    refreshLineGroupDropdown();
+    updateCacheUI();
+  </script>
+</body>
+</html>

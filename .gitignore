@@ -1,0 +1,25 @@
+# =============================================================================
+# Security & Privacy — Ignore ALL company data, spreadsheets, and local exports
+# =============================================================================
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.json
+*.zip
+*.log
+
+# Company raw data & internal reference folders (DO NOT COMMIT)
+step report/
+รูปแบบการส่งในไลน์/
+example webapp/
+
+# Local AI workspace rules (keep local only)
+RULES.md
+AGENTS.md
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
