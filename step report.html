@@ -2178,15 +2178,15 @@
       const meetTarget = totYield >= targetYield;
       drawKpiBox(
         k3X, kpiY, k3W, kpiH,
-        meetTarget ? "#F0FDF4" : "#FFFBEB",
-        meetTarget ? "#BBF7D0" : "#FDE68A",
-        meetTarget ? V4_THEME.primary : V4_THEME.amber
+        meetTarget ? V4_THEME.primarySoft : "#EBF3FF",
+        meetTarget ? V4_THEME.primaryBorder : "#93C5FD",
+        meetTarget ? V4_THEME.primary : "#1D6FA5"
       );
       ctx.fillStyle = V4_THEME.inkMuted;
       ctx.font = `700 12px ${V4_FONT}`;
       ctx.textAlign = "left";
       ctx.fillText("Yield Step-1 รวม", k3X + 15, kpiY + 18);
-      ctx.fillStyle = meetTarget ? V4_THEME.primary : V4_THEME.amberDark;
+      ctx.fillStyle = meetTarget ? V4_THEME.primary : "#1E40AF";
       ctx.font = `700 28px ${V4_FONT}`;
       ctx.fillText(fmtPct(totYield, 2), k3X + 15, kpiY + 54);
       ctx.fillStyle = V4_THEME.inkMuted;
@@ -2473,8 +2473,8 @@
           label: `หมูซีกขายตลาดเฉลี่ย / วัน (${mktDays.length} วัน)`,
           value: `${fmtNum(avgMkt, 0)} ตัว/วัน`,
           sub: `วันล่าสุด (วันที่ ${lastMktDay || "-"}): ${fmtNum(lastMktVal, 0)} ตัว`,
-          accent: V4_THEME.amber,
-          valueColor: V4_THEME.amberDark,
+          accent: "#5A7D9A",
+          valueColor: "#3B5B78",
         },
       ]);
 
@@ -2553,7 +2553,7 @@
       // --- 3b) TOP RIGHT: น้ำหนักผลได้ (ตัน) พร้อม % Yield Step-2 ---
       const rx = cx + halfCardW + colGap;
       drawPanel(rx, row1Y, halfCardW, row1H, "น้ำหนักผลได้ (ตัน) พร้อม % Yield Step-2");
-      const a2 = { x: rx + 46, y: row1Y + 46, w: halfCardW - 46 - 52, h: 224 };
+      const a2 = { x: rx + 62, y: row1Y + 46, w: halfCardW - 62 - 52, h: 224 };
       const maxW = Math.max(70, Math.ceil(Math.max(0, ...cutDays.map((d) => state.data.days[d].step2.outW169)) / 10) * 10 + 20);
       const yMinR = 0.60, yMaxR = 1.05;
       drawSoftGrid(a2, 4, (r) => fmtNum(r * maxW, 0), { fmt: (r) => fmtPct(yMinR + r * (yMaxR - yMinR), 0) });
@@ -2576,9 +2576,14 @@
           const ly = a2.y + a2.h - ((Math.max(yMinR, Math.min(yMaxR, yld)) - yMinR) / (yMaxR - yMinR)) * a2.h;
           pts.push({ x: bx + bw / 2, y: ly, label: fmtPct(yld, 1) });
         });
+        // Translucent light-gray average output weight (tons) dashed line + left-side pointed tag
+        const avgY2 = a2.y + a2.h - (avgOut169 / maxW) * a2.h;
+        v4DrawAvgDashedLine(ctx, a2.x, a2.w, avgY2, fmtNum(avgOut169, 1), "left");
+
+        const yldLineColor = "#5A7D9A";
         ctx.save();
-        ctx.strokeStyle = "#EA580C";
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = yldLineColor;
+        ctx.lineWidth = 2.4;
         ctx.lineJoin = "round";
         ctx.beginPath();
         pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
@@ -2587,15 +2592,16 @@
         pts.forEach((p) => {
           ctx.fillStyle = "#FFFFFF";
           ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#EA580C";
-          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = yldLineColor;
+          ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.stroke();
-          v4DrawPill(ctx, p.x, p.y - 17, p.label, "#FFF7ED", "#C2410C", 10.5, "#FDBA74");
+          v4DrawPill(ctx, p.x, p.y - 17, p.label, "#F1F5F9", "#334155", 10.5, "#CBD5E1");
         });
       }
       drawLegend(ctx, [
         { label: "ผลได้ (ตัน)", color: "#6BBF8A" },
-        { label: "% Yield Step-2", color: "#EA580C", type: "line" },
+        { label: "% Yield Step-2", color: "#5A7D9A", type: "line" },
+        { label: `เฉลี่ย (${fmtNum(avgOut169, 1)} ตัน)`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
       ], rx + halfCardW / 2, row1Y + row1H - 16);
 
       // --- 3c) BOTTOM FULL WIDTH: จำนวนหมูซีก (ตัว) ขายตลาด ---
@@ -2705,8 +2711,8 @@
           label: `% Yield เฉลี่ย (${days.length} วัน)`,
           value: fmtPct(avgYield, 2),
           sub: `วันล่าสุด (วันที่ ${latestDay}): ${fmtPct(latestYield, 2)}`,
-          accent: V4_THEME.amber,
-          valueColor: V4_THEME.amberDark,
+          accent: "#5A7D9A",
+          valueColor: "#3B5B78",
         },
       ]);
 
@@ -3050,8 +3056,8 @@
           label: "%Utilize เฉลี่ย",
           value: fmtPct(avgUtil, 1),
           sub: `วันล่าสุด (วันที่ ${latest.day}): ${fmtPct(latest.util, 1)} · CAP ${fmtNum(potCap)} ถาด/หม้อ`,
-          accent: V4_THEME.amber,
-          valueColor: V4_THEME.amberDark,
+          accent: "#5A7D9A",
+          valueColor: "#3B5B78",
         },
         {
           label: "จำนวนหม้อต้มเฉลี่ย",
@@ -3138,14 +3144,19 @@
         pts.push({ x: bx + bw / 2, y: ly, label: fmtPct(r.util, 1) });
       });
 
-      // Average %Utilize dashed line + right-side translucent light-gray tag
+      // Average trays dashed line + left-side translucent tag (matches left Y-axis)
+      const avgTrayY = a.y + a.h - (Math.min(maxVal, Math.max(0, avgTotal)) / maxVal) * a.h;
+      v4DrawAvgDashedLine(ctx, a.x, a.w, avgTrayY, fmtNum(avgTotal, 0), "left");
+
+      // Average %Utilize dashed line + right-side translucent tag (matches right Y-axis)
       const avgUtilY = a.y + a.h - (Math.min(yMaxR, Math.max(0, avgUtil)) / yMaxR) * a.h;
       v4DrawAvgDashedLine(ctx, a.x, a.w, avgUtilY, fmtPct(avgUtil, 1), "right");
 
-      // %Utilize line with white-filled amber-stroked markers + uniform pill badges
+      // %Utilize line with soft slate-blue markers + clean soft pill badges
+      const utilLineColor = "#5A7D9A";
       ctx.save();
-      ctx.strokeStyle = V4_THEME.amber;
-      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = utilLineColor;
+      ctx.lineWidth = 2.4;
       ctx.lineJoin = "round";
       ctx.beginPath();
       pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
@@ -3154,17 +3165,17 @@
 
       pts.forEach((p) => {
         ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath(); ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = V4_THEME.amber;
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 4.8, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = utilLineColor;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.stroke();
 
         v4DrawPill(
           ctx, p.x, p.y - 19, p.label,
-          V4_THEME.amberSoft,
-          V4_THEME.amberDark,
+          "#F1F5F9",
+          "#334155",
           11,
-          V4_THEME.amberBorder
+          "#CBD5E1"
         );
       });
 
@@ -3172,11 +3183,12 @@
       drawLegend(ctx, [
         { label: "เลือดหมูก้อนปรุงรส", color: "#1E8E60" },
         { label: "เลือดหมูก้อนปรุงรส (สิงคโปร์)", color: "#EC9F58" },
-        { label: "%Utilize", color: V4_THEME.amber, type: "line" },
+        { label: "%Utilize", color: utilLineColor, type: "line" },
+        { label: `เฉลี่ย (${fmtNum(avgTotal, 0)} ถาด)`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
         { label: `เฉลี่ย %Utilize (${fmtPct(avgUtil, 1)})`, color: "rgba(148, 163, 184, 0.65)", type: "dash" },
       ], cx + cw / 2, chartPanelY + chartPanelH - 18);
 
-      // 4) Floating Split Header + Clean Horizontal Body Table (Dispatch v4 Style)
+      // 4) 2 Side-by-Side Floating Table Cards (Left: Labels, Right: Daily Values — matches Step-3)
       const tblY = chartPanelY + chartPanelH + 14;
       const hdrH = 36;
       const hdrBodyGap = 8;
@@ -3191,84 +3203,127 @@
         { label: "%Utilize",                     bg: V4_THEME.navy, fmt: (r) => fmtPct(r.util, 1), bold: true, color: "#FFFFFF", isFooter: true },
       ];
 
-      const tblDataW = cw - labelColW;
-      const tblSlot = tblDataW / rows.length;
+      const leftW = 216;
+      const cardGap = 12;
+      const rightX = cx + leftW + cardGap;
+      const rightW = cw - leftW - cardGap;
+      const tblSlot = rightW / rows.length;
+      const bodyY = tblY + hdrH + hdrBodyGap;
+      const bodyH = (rowDefs.length - 1) * rh + lastRowH;
 
-      // 4a) Floating Light Header Card
+      // 4a) LEFT HEADER CARD
       ctx.save();
       ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
       ctx.shadowBlur = 8;
       ctx.shadowOffsetY = 2;
-      drawRoundRect(ctx, cx, tblY, cw, hdrH, 10, "#F3F7FC", null);
+      drawRoundRect(ctx, cx, tblY, leftW, hdrH, 10, "#F3F7FC", null);
       ctx.restore();
       ctx.lineWidth = 1;
-      drawRoundRect(ctx, cx, tblY, cw, hdrH, 10, null, "#D8E2F0");
+      drawRoundRect(ctx, cx, tblY, leftW, hdrH, 10, null, "#D8E2F0");
 
       ctx.fillStyle = "#1E3A5F";
       ctx.font = `700 12.5px ${V4_FONT}`;
       ctx.textAlign = "left";
       ctx.fillText("รายการสรุป Step-5", cx + 16, tblY + hdrH / 2);
 
-      rows.forEach((r, i) => {
-        const colX = cx + labelColW + i * tblSlot;
-        ctx.strokeStyle = "#DCE5F0";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(colX, tblY + 6);
-        ctx.lineTo(colX, tblY + hdrH - 6);
-        ctx.stroke();
+      // 4b) RIGHT HEADER CARD
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.04)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, rightX, tblY, rightW, hdrH, 10, "#F3F7FC", null);
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, rightX, tblY, rightW, hdrH, 10, null, "#D8E2F0");
 
+      rows.forEach((r, i) => {
+        const colX = rightX + i * tblSlot;
+        if (i > 0) {
+          ctx.strokeStyle = "#DCE5F0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(colX, tblY + 6);
+          ctx.lineTo(colX, tblY + hdrH - 6);
+          ctx.stroke();
+        }
         ctx.fillStyle = "#1E3A5F";
         ctx.font = `700 12.5px ${V4_FONT}`;
         ctx.textAlign = "center";
         ctx.fillText(`วันที่ ${r.day}`, colX + tblSlot / 2, tblY + hdrH / 2);
       });
 
-      // 4b) Floating Clean Horizontal Body Card
-      const bodyY = tblY + hdrH + hdrBodyGap;
-      const bodyH = (rowDefs.length - 1) * rh + lastRowH;
-
+      // 4c) LEFT BODY CARD (Labels)
       ctx.save();
       ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 2;
-      drawRoundRect(ctx, cx, bodyY, cw, bodyH, 10, "#FFFFFF", null);
+      drawRoundRect(ctx, cx, bodyY, leftW, bodyH, 10, "#FFFFFF", null);
       ctx.restore();
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(cx, bodyY, cw, bodyH, 10);
+      ctx.roundRect(cx, bodyY, leftW, bodyH, 10);
       ctx.clip();
 
       let curRowY = bodyY;
       rowDefs.forEach((rd, rIdx) => {
         const curH = rd.isFooter ? lastRowH : rh;
         ctx.fillStyle = rd.bg;
-        ctx.fillRect(cx, curRowY, cw, curH);
-
+        ctx.fillRect(cx, curRowY, leftW, curH);
         if (rIdx > 0 && !rd.isFooter) {
           ctx.strokeStyle = "#EDF2F7";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(cx, curRowY);
-          ctx.lineTo(cx + cw, curRowY);
+          ctx.lineTo(cx + leftW, curRowY);
           ctx.stroke();
         }
-
         ctx.fillStyle = rd.color || V4_THEME.inkSub;
         ctx.font = `700 ${rd.isFooter ? 13 : 12}px ${V4_FONT}`;
         ctx.textAlign = "left";
         ctx.fillText(rd.label, cx + 16, curRowY + curH / 2);
+        curRowY += curH;
+      });
+      ctx.restore();
+      ctx.lineWidth = 1;
+      drawRoundRect(ctx, cx, bodyY, leftW, bodyH, 10, null, "#D8E2F0");
 
-        rows.forEach((r, dIdx) => {
-          const colX = cx + labelColW + dIdx * tblSlot;
-          ctx.strokeStyle = rd.isFooter ? "rgba(255, 255, 255, 0.16)" : "#E6ECF4";
+      // 4d) RIGHT BODY CARD (Daily Numbers)
+      ctx.save();
+      ctx.shadowColor = "rgba(18, 28, 45, 0.045)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 2;
+      drawRoundRect(ctx, rightX, bodyY, rightW, bodyH, 10, "#FFFFFF", null);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(rightX, bodyY, rightW, bodyH, 10);
+      ctx.clip();
+
+      curRowY = bodyY;
+      rowDefs.forEach((rd, rIdx) => {
+        const curH = rd.isFooter ? lastRowH : rh;
+        ctx.fillStyle = rd.bg;
+        ctx.fillRect(rightX, curRowY, rightW, curH);
+        if (rIdx > 0 && !rd.isFooter) {
+          ctx.strokeStyle = "#EDF2F7";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.moveTo(colX, curRowY);
-          ctx.lineTo(colX, curRowY + curH);
+          ctx.moveTo(rightX, curRowY);
+          ctx.lineTo(rightX + rightW, curRowY);
           ctx.stroke();
-
+        }
+        rows.forEach((r, dIdx) => {
+          const colX = rightX + dIdx * tblSlot;
+          if (dIdx > 0) {
+            ctx.strokeStyle = rd.isFooter ? "rgba(255, 255, 255, 0.16)" : "#E6ECF4";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(colX, curRowY);
+            ctx.lineTo(colX, curRowY + curH);
+            ctx.stroke();
+          }
           ctx.fillStyle = rd.color || V4_THEME.ink;
           ctx.font = `${rd.bold ? "700" : "500"} ${rd.isFooter ? 13 : 12}px ${V4_FONT}`;
           ctx.textAlign = "center";
@@ -3276,10 +3331,9 @@
         });
         curRowY += curH;
       });
-
       ctx.restore();
       ctx.lineWidth = 1;
-      drawRoundRect(ctx, cx, bodyY, cw, bodyH, 10, null, "#D8E2F0");
+      drawRoundRect(ctx, rightX, bodyY, rightW, bodyH, 10, null, "#D8E2F0");
 
       $("metaStep5").textContent = `วันที่ ${days[0]}–${days[days.length - 1]} ${THAI_MONTH_FULL[state.data.monthNum]} ${state.data.yearBE} · CAP ${fmtNum(potCap)} ถาด/หม้อ`;
     }
